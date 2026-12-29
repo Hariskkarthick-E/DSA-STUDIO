@@ -78,3 +78,7 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 
 #focus-output{display:none}.editor-focus #focus-output{display:block;flex:none;max-height:20vh;white-space:pre-wrap;border:1px solid var(--l);margin:8px 0 0}
 @media(max-width:900px){.practice-split .ed pre,.practice-split .ed textarea{font-size:var(--editor-font,14px)!important}}
+#assist-bar{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;font-size:13px;color:var(--m)}
+#assist-bar label{white-space:nowrap;cursor:pointer}
+#smart{accent-color:var(--a);min-height:auto;vertical-align:middle}
+#assist-message{overflow-wrap:anywhere;max-height:6em;overflow:auto}

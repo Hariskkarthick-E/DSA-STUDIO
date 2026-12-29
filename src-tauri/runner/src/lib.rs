@@ -1,3 +1,4 @@
+pub mod assist;
 mod process_tree;
 
 use serde::Serialize;

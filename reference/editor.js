@@ -1,3 +1,4 @@
+import {createAssistance} from './assistance.js';
 import {basicSetup} from 'codemirror';
 import {cpp} from '@codemirror/lang-cpp';
 import {EditorView, keymap} from '@codemirror/view';
@@ -15,16 +16,18 @@ const colors = HighlightStyle.define([
   {tag:tags.number,class:'nu'}, {tag:tags.processingInstruction,class:'pp'},
   {tag:tags.function(tags.variableName),class:'fn'}
 ]);
-export function enhance(field,run){
+export function enhance(field,run,api){
   const parent=field.parentElement;
+  const assist=createAssistance(field,api,completeFromList(words));
   const view=new EditorView({
     parent,doc:field.value,
     extensions:[
-      keymap.of([{key:'Mod-Enter',run:()=>{run();return true}},indentWithTab]),
+      keymap.of([...assist.keys,{key:'Mod-Enter',run:()=>{run();return true}},indentWithTab]),
       basicSetup,lintGutter(),language,syntaxHighlighting(colors),indentUnit.of('    '),
-      language.language.data.of({autocomplete:completeFromList(words)}),
+      language.language.data.of({autocomplete:assist.complete}),
       EditorView.contentAttributes.of({'aria-label':'Your C++ code',spellcheck:'false'}),
       EditorView.updateListener.of(update=>{
+        assist.update(update);
         if(update.docChanged){
           field.value=update.state.doc.toString();
           field.dispatchEvent(new Event('input'));
@@ -32,6 +35,7 @@ export function enhance(field,run){
       })
     ]
   });
+  assist.attach(view);
   field.hidden=true;
   parent.querySelector('#mir').hidden=true;
   return view;

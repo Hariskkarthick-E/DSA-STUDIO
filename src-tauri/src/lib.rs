@@ -1,5 +1,7 @@
 use san_dsa_runner::{Coordinator, RunResult};
 use serde::Serialize;
+use san_dsa_runner::assist::{self,Assistant};
+use std::sync::Arc;
 use tauri::Manager;
 
 #[derive(Serialize)]
@@ -8,6 +10,7 @@ struct DesktopStatus {
     platform: &'static str,
     version: &'static str,
     engine_ready: bool,
+    clangd_available: bool,
     compiler_available: bool,
     compiler: Option<String>,
 }
@@ -19,6 +22,7 @@ fn desktop_status() -> DesktopStatus {
         platform: std::env::consts::OS,
         version: env!("CARGO_PKG_VERSION"),
         engine_ready: true,
+        clangd_available: assist::available(),
         compiler_available: compiler.is_some(),
         compiler: compiler.map(|c| c.name),
     }
@@ -68,15 +72,28 @@ fn stop_run(runner: tauri::State<'_, Coordinator>) -> bool {
     runner.stop()
 }
 
+#[tauri::command]
+async fn editor_assist(
+    action: String, code: String, standard: String, line: u32, character: u32,
+    service: tauri::State<'_, Arc<Assistant>>,
+) -> Result<String, String> {
+    let service = Arc::clone(service.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        service.request(&action, &code, &standard, line, character)
+    }).await.map_err(|e| format!("Editor worker failed: {e}"))?
+}
+
 pub fn run() {
     tauri::Builder::default()
         .manage(Coordinator::default())
         .manage(AnalysisState::default())
-        .invoke_handler(tauri::generate_handler![desktop_status, run_code, stop_run, check_syntax])
+        .manage(Arc::new(Assistant::default()))
+        .invoke_handler(tauri::generate_handler![desktop_status, run_code, stop_run, check_syntax, editor_assist])
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 window.state::<Coordinator>().stop();
                 window.state::<AnalysisState>().0.stop();
+                window.state::<Arc<Assistant>>().close();
             }
         })
         .run(tauri::generate_context!())
