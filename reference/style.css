@@ -85,3 +85,17 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .judge-example{border-top:1px solid var(--l);margin:10px 0;padding-bottom:4px}
 .judge-example pre{margin:0;padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .judge-example button{font-size:13px;min-height:34px;padding:4px 10px;margin:0 6px 4px 0}
+
+/* Compiler messages use theme-aware colors independent of code syntax colors. */
+:root{--warning-ink:#ff9393;--error-ink:#fff1f1;--error-fill:#912038}
+:root.light{--warning-ink:#ac1524;--error-ink:#fff;--error-fill:#a5152e}
+#diagnostic-output{background:var(--w);color:var(--t)}
+.report-warning,.report-error,.report-note{font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.report-warning{color:var(--warning-ink);background:color-mix(in srgb,var(--warning-ink) 9%,transparent);text-decoration:underline dotted;text-underline-offset:3px}
+.report-error{color:var(--error-ink);background:var(--error-fill)}
+.report-note{color:var(--a)}
+.ed .cm-lintRange-warning{background-image:none;text-decoration:underline wavy var(--warning-ink);text-underline-offset:3px}
+.ed .cm-lintRange-error{background-image:none;text-decoration:underline double #ff415d;text-underline-offset:3px}
+.ed .cm-diagnostic-warning{border-left-color:var(--warning-ink)}
+.ed .cm-lint-marker-warning{background-image:none;color:var(--warning-ink);font-weight:800;text-align:center}
+.ed .cm-lint-marker-warning::before{content:'⚠'}

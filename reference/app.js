@@ -4,7 +4,7 @@ import {mountWorkspace, readPreferences} from './workspace.js';
 let editor,workspace,applyDiagnostics,pendingDiagnostics=[];
 function disposeEditor(){workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
 import {loadCatalogue} from './catalogue.js';
-import {formatRunResult} from './runner-ui.js';
+import {formatRunResult,renderReport} from './runner-ui.js';
 const m=document.getElementById('m'),q=document.getElementById('q');
 let E;
 try { E=await loadCatalogue(new URL('../content/reference/',import.meta.url)); }
@@ -37,9 +37,9 @@ function renderRunState(){
  document.querySelectorAll('.judge-single,.judge-edit').forEach(button=>button.disabled=!!activeRun);
  go.disabled=!!activeRun; stop.disabled=!activeRun||activeRun.stopping;
  const key=draftKey();
- out.textContent=activeRun
+ renderReport(out,activeRun
   ? activeRun.stopping?'Stopping compilation or execution…':activeRun.key===key?'Compiling and running…':'Another practice run is active. Stop it before starting a new run.'
-  : runReports.get(key)||nativeMessage();
+  : runReports.get(key)||nativeMessage());
 }
 const T=[...new Set(E.map(e=>e.topic))].map(n=>({n,l:E.filter(e=>e.topic===n)}));
 const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -136,6 +136,9 @@ async function run(cases,profile){
     if(result.status!=='completed')return title+formatRunResult(result);
     return title+'Wrong answer\nExpected: '+JSON.stringify(expected)+'\nActual: '+JSON.stringify(result.stdout);
    });
+   // The same source is compiled for each case. Show its warnings once.
+   const warnings=results.find(r=>r.result.status==='completed'&&r.result.compileStderr)?.result.compileStderr;
+   if(warnings)details.push('Compiler diagnostics:\n'+warnings);
    const changed=profile&&out.isConnected&&$('ta').value!==draft;
    runReports.set(key,(changed?'Earlier draft · ':'')+[summary,...details].join('\n\n'));
    if(profile&&out.isConnected){out.scrollTop=0;if(!document.querySelector('.editor-focus'))out.scrollIntoView({block:'nearest'})}

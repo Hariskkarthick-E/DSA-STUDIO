@@ -1,3 +1,4 @@
+import {renderReport} from './runner-ui.js';
 // Workspace preferences are local to this device, not part of the reference collection.
 export function normalizePreferences(value={}){
  const number=(v,min,max,fallback)=>Number.isFinite(Number(v))&&v!==null&&v!==''?Math.max(min,Math.min(max,Math.round(Number(v)))):fallback;
@@ -61,15 +62,27 @@ export function mountWorkspace({root,field,standard,nativeApi,ready,showDiagnost
    const rows=parseDiagnostics(raw);showDiagnostics(rows);
    const errors=rows.filter(r=>r.severity==='error').length,warnings=rows.filter(r=>r.severity==='warning').length;
    status.textContent=(result.compiler?result.compiler+' · ':'')+(result.status==='completed'?'Syntax check complete':result.message||result.status)+' · '+errors+' errors, '+warnings+' warnings';
-   details.textContent=raw;details.hidden=!raw;
+   if(errors||warnings){
+    const counts=document.createElement('span');
+    counts.className=errors?'report-error':'report-warning';
+    const suffix=errors+' errors, '+warnings+' warnings';
+    counts.textContent=suffix;
+    status.textContent=status.textContent.slice(0,-suffix.length);
+    status.append(counts);
+   }
+   renderReport(details,raw,true);details.hidden=!raw;
   }catch(error){if(!closed&&ticket===revision)status.textContent='Syntax check failed: '+String(error)}
   finally{busy=false;if(!closed)button.disabled=!ready}
  }
  button.disabled=!ready;button.onclick=()=>check(true);
  const focus=$('focus'),panel=$('typing-panel'),output=$('out'),focusOutput=$('focus-output');
- const observer=new MutationObserver(()=>{focusOutput.textContent=output.textContent});
+ const mirror=()=>{
+  focusOutput.replaceChildren(...Array.from(output.childNodes,node=>node.cloneNode(true)));
+  focusOutput.scrollTop=0;
+ };
+ const observer=new MutationObserver(mirror);
  observer.observe(output,{childList:true,characterData:true,subtree:true});
- focusOutput.textContent=output.textContent;
+ mirror();
  function setFocus(on){panel.classList.toggle('editor-focus',on);focus.textContent=on?'Exit focus':'Focus editor';focus.setAttribute('aria-pressed',String(on))}
  focus.onclick=()=>setFocus(!panel.classList.contains('editor-focus'));
  const onKey=e=>{if(e.key==='Escape'&&panel.classList.contains('editor-focus')&&!e.defaultPrevented)setFocus(false)};
