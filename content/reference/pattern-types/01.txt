@@ -1,0 +1,6 @@
+Pattern 1 - Constant Transition
+Pattern 2 - Grid Problem 
+Pattern 3 - Two Sequence
+Pattern 4 - Interval DP
+Pattern 5 - Non Constant Transition
+Pattern 6 - Knapsack Like

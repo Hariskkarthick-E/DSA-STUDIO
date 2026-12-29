@@ -20,10 +20,11 @@ Source of truth: owner's supplied SAN DSA Studio HTML design. It is a prototype,
 
 Typography: Nunito Variable primary; Plus Jakarta Sans alternative; JetBrains Mono editor with optional Fira Code. Reference sizes: 28px main heading, 17px panel title, 14px code with configurable 1.85 line height. Bundle licensed font files and notices locally; do not rely on the reference's external font URLs. Verify full font coverage and licenses. Tabular figures for results, consistent weights and contrast.
 
-## Eight views
+## Views
 
 - Dashboard: resume recent practice, real progress and revision queue; empty state before attempts.
-- Problems: topic/category and kind filters; imported titles and search; own templates/notes separate from judgeable problems.
+- Problems: topic/category and kind filters; practice entries separate from judgeable problems.
+- Code Reference (implemented as standalone reference/index.html): dedicated catalogue sidebar with search, topic/type filters, active entry, selectable variants, scrollable monospaced code display, copy and raw-file links. Uses the reference palette and responsive layout; system font fallbacks until local font bundles are added.
 - Workspace: left problem/reference/hints panel, right CodeMirror editor plus results; draggable split; Run with custom input, Submit against approved cases only. Show original on demand, no forced scaffold. Real diagnostics and unknown states. No fake Accepted.
 - Visualiser: main canvas/tree/graph with playback controls and timeline; side pseudocode and step explanation.
 - Playground: free practice and interactive built-in algorithms, distinct from judged tasks.
@@ -31,6 +32,6 @@ Typography: Nunito Variable primary; Plus Jakarta Sans alternative; JetBrains Mo
 - Analytics: computed from attempts, no invented streaks or mastery.
 - Settings: appearance (dark/light/OLED), font, size, corners, effects, compiler, shortcuts, privacy/storage.
 
-The desktop foundation will recreate the visual shell but label unfinished actions as unavailable; no simulated successful runs. Sign-in/select-profile gate and account switch arrive with private accounts phase; keep independent local development mode during earlier phases.
+The desktop foundation will recreate the visual shell but label unfinished actions as unavailable; no simulated successful runs. Sign-in/select-profile and account switch are optional future features. Code Reference must remain accessible without signing in.
 
 Keyboard focus ring, meaningful accessible names, screen-reader live results, scrollable split panes, high contrast, no color-only verdicts; test keyboard and 100%/125%/150% scaling. Reference viewport 1440×900; check smaller laptop windows too.

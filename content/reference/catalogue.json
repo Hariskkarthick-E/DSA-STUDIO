@@ -1,0 +1,1163 @@
+{
+  "entries": [
+    {
+      "id": "kadanes-algorithm",
+      "title": "Kadane’s Algorithm",
+      "topic": "Arrays",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "kadanes-algorithm/01.cpp",
+          "language": "C++",
+          "sha256": "da079f7efe734b02ebced2e3d655af958f3fd50bb2fa13e3fb3115e715a31dc8"
+        }
+      ]
+    },
+    {
+      "id": "prefix-sum-subarray-sum-equal-to-k",
+      "title": "Prefix sum - subarray sum equal to K",
+      "topic": "Arrays",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "prefix-sum-subarray-sum-equal-to-k/01.cpp",
+          "language": "C++",
+          "sha256": "8e9750cf3f544ae070b9c74ea43eab897a5edbb2b0013cff2e58a740a378bb91"
+        }
+      ]
+    },
+    {
+      "id": "simpler-optimised-prefix-sum-to-target-k",
+      "title": "Simpler Optimised Prefix Sum to target K",
+      "topic": "Arrays",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "simpler-optimised-prefix-sum-to-target-k/01.cpp",
+          "language": "C++",
+          "sha256": "96e2a73d22a6bb004237d7c99c933d205eefa0875d6b2bc5c82559ee0c3ee36d"
+        }
+      ]
+    },
+    {
+      "id": "cart-items-total",
+      "title": "Cart-items Total",
+      "topic": "Arrays",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "cart-items-total/01.cpp",
+          "language": "C++",
+          "sha256": "537bb67f9c3ba1145d92568fdcbdcfa254f447e5191871b1e8b5246563d0f872"
+        }
+      ]
+    },
+    {
+      "id": "djikstra-algorithm",
+      "title": "Djikstra Algorithm",
+      "topic": "Shortest paths",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "djikstra-algorithm/01.cpp",
+          "language": "C++",
+          "sha256": "68799d7c69cccf48c7bb90b74e9a11ce4a283405d8415554351e1cc39a8a8c19"
+        }
+      ]
+    },
+    {
+      "id": "bellamford-algorithm",
+      "title": "BellamFord Algorithm",
+      "topic": "Shortest paths",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "bellamford-algorithm/01.cpp",
+          "language": "C++",
+          "sha256": "83c7b13b8a36cbc738fcd9226f0c324ab335031bcdfe53c21b24ffb74e65b55b"
+        }
+      ]
+    },
+    {
+      "id": "prims-algorithm",
+      "title": "Prim’s Algorithm",
+      "topic": "Spanning trees and DSU",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "prims-algorithm/01.cpp",
+          "language": "C++",
+          "sha256": "93a176621c94ef7c8edd6384258894023fe751426941cd337b85e74cf533b57a"
+        }
+      ]
+    },
+    {
+      "id": "kruskals-algorithm",
+      "title": "Kruskal’s Algorithm",
+      "topic": "Spanning trees and DSU",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "kruskals-algorithm/01.cpp",
+          "language": "C++",
+          "sha256": "e962da71c6aa19934135c5e9496552e8ebc4a24ab3bb888769cd72ae40c8f201"
+        },
+        {
+          "path": "kruskals-algorithm/02.cpp",
+          "language": "C++",
+          "sha256": "dc1cb597443bcf7f384c53a7ddb4a7a668e28d63344c1a3bee61cde4e0c47d37"
+        }
+      ]
+    },
+    {
+      "id": "disjoint-set-union-find",
+      "title": "Disjoint Set - Union find",
+      "topic": "Spanning trees and DSU",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "disjoint-set-union-find/01.cpp",
+          "language": "C++",
+          "sha256": "6e09af750987c7d522161dbdb6bc57ddd09a3038cd6cd5c760ff76e937a5a567"
+        }
+      ]
+    },
+    {
+      "id": "crud-6-operation-in-ll",
+      "title": "CRUD (6) Operation in LL",
+      "topic": "Linked lists",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "crud-6-operation-in-ll/01.cpp",
+          "language": "C++",
+          "sha256": "23f6acc37740bed4975ecb1571c12427854ba197d499afe803366aeca5564ec2"
+        }
+      ]
+    },
+    {
+      "id": "rotate-circular-ll",
+      "title": "Rotate Circular LL",
+      "topic": "Linked lists",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "rotate-circular-ll/01.cpp",
+          "language": "C++",
+          "sha256": "60dcebbc219822f8d045f5f67921430662438849e022e2e4adf4e1a50c761b1a"
+        }
+      ]
+    },
+    {
+      "id": "split-circular-ll-into-two-circular-ll-from-mid",
+      "title": "Split circular LL into two circular LL from Mid",
+      "topic": "Linked lists",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "split-circular-ll-into-two-circular-ll-from-mid/01.cpp",
+          "language": "C++",
+          "sha256": "91b1e2b427bd082b73cfb5118a5377443a8481e269ab780d40f4ca85f8b441bb"
+        }
+      ]
+    },
+    {
+      "id": "linked-list-input",
+      "title": "Linked List Input",
+      "topic": "Linked lists",
+      "kind": "template",
+      "blocks": [
+        {
+          "path": "linked-list-input/01.cpp",
+          "language": "C++",
+          "sha256": "66920ee3f3badfa9c58c20bcdcb3af50827565eb127730ec58e6fa674a863400"
+        }
+      ]
+    },
+    {
+      "id": "linked-list-input-2",
+      "title": "Linked List input",
+      "topic": "Linked lists",
+      "kind": "template",
+      "blocks": [
+        {
+          "path": "linked-list-input-2/01.cpp",
+          "language": "C++",
+          "sha256": "92c2bcb6e6bf90fc5480d5c4325d13b49030b4e7441d1f363715defbcc4669af"
+        }
+      ]
+    },
+    {
+      "id": "queue-from-two-stacks",
+      "title": "Queue from two stacks",
+      "topic": "Stacks, queues and deques",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "queue-from-two-stacks/01.cpp",
+          "language": "C++",
+          "sha256": "3468f8bb90e92eb7f288f94c48ba0ae3355a0e33250ed79f2b1e546d29d5cbcd"
+        }
+      ]
+    },
+    {
+      "id": "max-k-window-subarray-deque",
+      "title": "Max K window Subarray - Deque",
+      "topic": "Stacks, queues and deques",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "max-k-window-subarray-deque/01.cpp",
+          "language": "C++",
+          "sha256": "6d069e559ae9311c5c03ed54dc87202a79d51148d5b5c7009db23fcc1c9296b9"
+        }
+      ]
+    },
+    {
+      "id": "max-and-min-k-window",
+      "title": "Max and Min K window",
+      "topic": "Stacks, queues and deques",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "max-and-min-k-window/01.cpp",
+          "language": "C++",
+          "sha256": "ec0183b6447549c95211b318830d9fd395f9c6912eb95de65ff2ecdcc183a9ea"
+        }
+      ]
+    },
+    {
+      "id": "next-greatest-temperature",
+      "title": "Next greatest Temperature",
+      "topic": "Stacks, queues and deques",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "next-greatest-temperature/01.cpp",
+          "language": "C++",
+          "sha256": "c11d131ec2ed1207a21e9789e4cd3b83cec813ab4b7593bfd6b2bbe3eb67df07"
+        }
+      ]
+    },
+    {
+      "id": "boarding-passengers",
+      "title": "Boarding Passengers",
+      "topic": "Stacks, queues and deques",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "boarding-passengers/01.cpp",
+          "language": "C++",
+          "sha256": "efe9193b1a39661bde1a4c075f83a849983d2a0b17215666936d027667ad9db2"
+        }
+      ]
+    },
+    {
+      "id": "pallindrome-check",
+      "title": "Pallindrome Check",
+      "topic": "Stacks, queues and deques",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pallindrome-check/01.cpp",
+          "language": "C++",
+          "sha256": "92cd37aa6e6f9b8c990301bafbb94895172095d6f00f7f99120a4499113b43a0"
+        }
+      ]
+    },
+    {
+      "id": "dfs-in-post-pre-order-traversal",
+      "title": "DFS - In, Post, Pre Order Traversal",
+      "topic": "Binary trees",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "dfs-in-post-pre-order-traversal/01.cpp",
+          "language": "C++",
+          "sha256": "deb9cc35c67a77d3fe4aa705513f0cba0e037149837e8c898d6afbe2b6fdb411"
+        }
+      ]
+    },
+    {
+      "id": "inorder-input-tree",
+      "title": "InOrder Input - Tree",
+      "topic": "Binary trees",
+      "kind": "template",
+      "blocks": [
+        {
+          "path": "inorder-input-tree/01.cpp",
+          "language": "C++",
+          "sha256": "ae3f767fa6c6230d10d979177d542e623b1e934bacf7610e72d547d6aad706bf"
+        }
+      ]
+    },
+    {
+      "id": "height-leaves-internal-count",
+      "title": "Height, leaves, internal count",
+      "topic": "Binary trees",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "height-leaves-internal-count/01.cpp",
+          "language": "C++",
+          "sha256": "ecfa5e3e32d4e158c886ccc028a8edb0ee89811336304ec570bdeaff7b585030"
+        }
+      ]
+    },
+    {
+      "id": "tree-terminologies",
+      "title": "Tree Terminologies",
+      "topic": "Binary trees",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "tree-terminologies/01.cpp",
+          "language": "C++",
+          "sha256": "21ac6a728bb7db22fa97c53ec82b67b59c3f1a4a4a763e218bfe117bff46c0c9"
+        }
+      ]
+    },
+    {
+      "id": "boundary-traversal",
+      "title": "Boundary Traversal",
+      "topic": "Binary trees",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "boundary-traversal/01.cpp",
+          "language": "C++",
+          "sha256": "8d4af1f28c5f15e1bf70a99edde88abd46133766e40c650310f8d3ea6f080ee1"
+        }
+      ]
+    },
+    {
+      "id": "top-view",
+      "title": "Top View",
+      "topic": "Binary trees",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "top-view/01.cpp",
+          "language": "C++",
+          "sha256": "756fb53b86b32cc1276dc9461c4bb3f66c2a43f1c78c5b36c1ea24c4044596c8"
+        }
+      ]
+    },
+    {
+      "id": "tree-input-technique",
+      "title": "Tree Input Technique",
+      "topic": "Binary trees",
+      "kind": "template",
+      "blocks": [
+        {
+          "path": "tree-input-technique/01.cpp",
+          "language": "C++",
+          "sha256": "06121d38f4fa51b873c2594424ad36213350b9c52ca43e07a5b406382a8fe32a"
+        }
+      ]
+    },
+    {
+      "id": "input-graph-undirected-degree-max-degree-edges-vertex",
+      "title": "Input Graph Undirected - degree, max degree, edges, vertex",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "input-graph-undirected-degree-max-degree-edges-vertex/01.cpp",
+          "language": "C++",
+          "sha256": "fd8080911e62125580cd16f6367802349f3597e9d0431f680d1dc7c4d34e1c0f"
+        }
+      ]
+    },
+    {
+      "id": "graph-traversal-dfs-bfs",
+      "title": "Graph Traversal - DFS & BFS",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "graph-traversal-dfs-bfs/01.cpp",
+          "language": "C++",
+          "sha256": "ad596b6754802cf41792482d749bd4cd9b8a4be4af781dba74739a50f3aa3ef5"
+        }
+      ]
+    },
+    {
+      "id": "cycle-detection",
+      "title": "Cycle Detection",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "cycle-detection/01.cpp",
+          "language": "C++",
+          "sha256": "9bdf06a4e128d0c9daf8729a96b4821ce45eb09cc4665a4da0b6df8be19e26d7"
+        }
+      ]
+    },
+    {
+      "id": "connected-components",
+      "title": "Connected Components",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "connected-components/01.cpp",
+          "language": "C++",
+          "sha256": "8b115f10727b7d6ba9d8008c5d99449e78e0a5360f38db47718cc6f659012b08"
+        }
+      ]
+    },
+    {
+      "id": "disconnected-single-n-vertices",
+      "title": "Disconnected Single n vertices",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "disconnected-single-n-vertices/01.cpp",
+          "language": "C++",
+          "sha256": "9e864792f3dc702f9e739b375fafd3b0af701273cba1f38ded248b3eca1279fc"
+        }
+      ]
+    },
+    {
+      "id": "graph-input-version",
+      "title": "Graph-Input Version",
+      "topic": "Graphs",
+      "kind": "template",
+      "blocks": [
+        {
+          "path": "graph-input-version/01.cpp",
+          "language": "C++",
+          "sha256": "8dca7792f01b75b2cd56161410e8d2fec7c76a2cff1fa1d3d2a932e9a933902b"
+        }
+      ]
+    },
+    {
+      "id": "cycle-detection-dfs",
+      "title": "CYCLE DETECTION - DFS",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "cycle-detection-dfs/01.cpp",
+          "language": "C++",
+          "sha256": "fe1f57fb308d60ef8ee09a88b974618e60a6477bd46cbe7adcefafb4324671ad"
+        }
+      ]
+    },
+    {
+      "id": "topological-sort-dfs",
+      "title": "Topological Sort - DFS",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "topological-sort-dfs/01.cpp",
+          "language": "C++",
+          "sha256": "316b7e0c41e44330a5e939b0b033db934a8363d37ac34e16365b564dccb275e2"
+        }
+      ]
+    },
+    {
+      "id": "cycle-detection-directed-dfs",
+      "title": "Cycle Detection - Directed - DFS",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "cycle-detection-directed-dfs/01.cpp",
+          "language": "C++",
+          "sha256": "9e23fdd61aab1c62481b786c7afd59a3fcfab9683bf7e3a113aac4bb97ec7451"
+        }
+      ]
+    },
+    {
+      "id": "topological-sort-bfs-kahn-algorithm",
+      "title": "Topological sort - BFS (kahn algorithm)",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "topological-sort-bfs-kahn-algorithm/01.cpp",
+          "language": "C++",
+          "sha256": "c23e7dcbf56727e415e36dd8a7ee57fa606f3cf5ae9cae27f983f86376e7715f"
+        }
+      ]
+    },
+    {
+      "id": "cycle-detection-bfs",
+      "title": "CYCLE DETECTION - BFS",
+      "topic": "Graphs",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "cycle-detection-bfs/01.cpp",
+          "language": "C++",
+          "sha256": "820d3ccfce379e1bf99c8ae8debc048b16e10336ff18c85498031e6e346f3dd0"
+        }
+      ]
+    },
+    {
+      "id": "bubble-sort",
+      "title": "Bubble Sort",
+      "topic": "Sorting",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "bubble-sort/01.cpp",
+          "language": "C++",
+          "sha256": "cb27f55054203cdd7b36d7c572d1222e9c992a4d7d75aca2c663ae52bf575b5a"
+        }
+      ]
+    },
+    {
+      "id": "selection-sort",
+      "title": "Selection Sort",
+      "topic": "Sorting",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "selection-sort/01.cpp",
+          "language": "C++",
+          "sha256": "5ca26d0eec4d8e4817577dfb08a9e3d4a9e8a897ceef7e9ba475eff16c392721"
+        }
+      ]
+    },
+    {
+      "id": "insertion-sort",
+      "title": "Insertion Sort",
+      "topic": "Sorting",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "insertion-sort/01.cpp",
+          "language": "C++",
+          "sha256": "6b7945f4ae6d62430f0fbcf510d4b379c3ee2776a04c91fb6bb3c386a67cb1da"
+        }
+      ]
+    },
+    {
+      "id": "merge-sort",
+      "title": "Merge Sort",
+      "topic": "Sorting",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "merge-sort/01.cpp",
+          "language": "C++",
+          "sha256": "0008f9a79dd46040d7d23900b842a3049a888f61f02da675c637593824859e5f"
+        }
+      ]
+    },
+    {
+      "id": "quick-sort",
+      "title": "Quick Sort",
+      "topic": "Sorting",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "quick-sort/01.cpp",
+          "language": "C++",
+          "sha256": "98ccc3ce09f6947023731d42bee73cfa10eda25ea3270c217ecf5131c1b95a7e"
+        }
+      ]
+    },
+    {
+      "id": "sieve-of-erastothenes",
+      "title": "Sieve of Erastothenes",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "sieve-of-erastothenes/01.cpp",
+          "language": "C++",
+          "sha256": "56d03e5a5f88713867992dbaab64887c7e749f932a3bb7b8a79b924c8de76a06"
+        }
+      ]
+    },
+    {
+      "id": "prime-numbers",
+      "title": "Prime Numbers",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "prime-numbers/01.cpp",
+          "language": "C++",
+          "sha256": "5cc128173800629e0aac0a3e2a89a069962ddbe57003954c897ab14218f8ccd2"
+        }
+      ]
+    },
+    {
+      "id": "gcd",
+      "title": "GCD",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "gcd/01.cpp",
+          "language": "C++",
+          "sha256": "bea7dc4ca380594107fb3607b9fcd68b36c51dcbf7d9a82cd175dffef8f331c2"
+        }
+      ]
+    },
+    {
+      "id": "arithemetic-modulo",
+      "title": "Arithemetic modulo",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "arithemetic-modulo/01.cpp",
+          "language": "C++",
+          "sha256": "088a65a4ec1f74e4e3f17854b6b32dabb1cbb046cc1bd252fa35e737dccb769b"
+        }
+      ]
+    },
+    {
+      "id": "factorial",
+      "title": "Factorial",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "factorial/01.cpp",
+          "language": "C++",
+          "sha256": "7df2053797a81a5a80ddd92d88bb8cf36fb6bdf46cd9a583120749370c9ef51d"
+        }
+      ]
+    },
+    {
+      "id": "combination-ncr",
+      "title": "Combination (nCr)",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "combination-ncr/01.cpp",
+          "language": "C++",
+          "sha256": "74e27a35544a787b058ffdf2fc9f59ae46fe864e60543ea31f63554acf692ef4"
+        }
+      ]
+    },
+    {
+      "id": "fast-power-base-exp-mod",
+      "title": "Fast Power(base, exp, mod)",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "fast-power-base-exp-mod/01.cpp",
+          "language": "C++",
+          "sha256": "77f9759c56674a1e6ea4782a95b91b5c1b0442dfea97975869af2738b0ddfe8e"
+        }
+      ]
+    },
+    {
+      "id": "pascal-row",
+      "title": "Pascal Row",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pascal-row/01.cpp",
+          "language": "C++",
+          "sha256": "ee44d45eb812c49061bff97da3d9f183f58fc4925a0d1fef56f7c03b7f9eab17"
+        }
+      ]
+    },
+    {
+      "id": "binary-to-decimel",
+      "title": "Binary to Decimel",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "binary-to-decimel/01.cpp",
+          "language": "C++",
+          "sha256": "f5c4bfb2f818fcca802020ddd1f7b7a2edac856179e1ae4deed040c70b41a48c"
+        }
+      ]
+    },
+    {
+      "id": "decimel-to-binary",
+      "title": "Decimel to Binary",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "decimel-to-binary/01.cpp",
+          "language": "C++",
+          "sha256": "34e0805cdbbff49f80ec966b4b42b8079b12440ad40af9818bd1f1f412b22d0d"
+        }
+      ]
+    },
+    {
+      "id": "find-divisors",
+      "title": "Find divisors",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "find-divisors/01.cpp",
+          "language": "C++",
+          "sha256": "b652a1e78ad7a22a9df841270f8a6c0bb1406b9817543c2613dffb680f0373c6"
+        }
+      ]
+    },
+    {
+      "id": "number-to-digits",
+      "title": "Number to Digits",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "number-to-digits/01.cpp",
+          "language": "C++",
+          "sha256": "ba6d71cd245476f0dc6ab5a4c1fefa7bff37e2cd6fe5911ef7c5aa8b9f67121f"
+        }
+      ]
+    },
+    {
+      "id": "reverse-digits-of-numbers-using-loops",
+      "title": "Reverse digits of numbers using loops",
+      "topic": "Math",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "reverse-digits-of-numbers-using-loops/01.cpp",
+          "language": "C++",
+          "sha256": "0e7344f604e7780dbdd5b1075fdaa0558143d267b25290e673633ecb5f200e6e"
+        }
+      ]
+    },
+    {
+      "id": "stair-case-problem-intro",
+      "title": "Stair Case Problem - (Intro)",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "stair-case-problem-intro/01.cpp",
+          "language": "C++",
+          "sha256": "bb4467f9865ff30f783b04a9166ed8ba93cfdc016a33f3dd7ff6f9b68f9b8227"
+        }
+      ]
+    },
+    {
+      "id": "tribonacci-sequence-basic",
+      "title": "Tribonacci Sequence - (basic)",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "tribonacci-sequence-basic/01.cpp",
+          "language": "C++",
+          "sha256": "3e631422913ebc02c4d7a45065fa36d55a6ede916924a40405ed966de5938d61"
+        }
+      ]
+    },
+    {
+      "id": "pattern-1-min-cost-climbing-stairs",
+      "title": "Pattern 1 - Min cost climbing stairs",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-1-min-cost-climbing-stairs/01.cpp",
+          "language": "C++",
+          "sha256": "61c2bbdbbd54924a54f0ca110503c464e7f9b01659c9aa5ea4942496ee18b126"
+        }
+      ]
+    },
+    {
+      "id": "pattern-1-house-robbery",
+      "title": "Pattern 1 - House Robbery",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-1-house-robbery/01.cpp",
+          "language": "C++",
+          "sha256": "ff535414aa9abd578d90a3d32ea1e840d8ce6553ba505589652f4f26fd0e8c49"
+        }
+      ]
+    },
+    {
+      "id": "pattern-ii-unique-path",
+      "title": "Pattern II - Unique Path",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-ii-unique-path/01.cpp",
+          "language": "C++",
+          "sha256": "6f915331b7fdf6dc6252242795f3ca86b95a287d8a02c01865b08e97e2547312"
+        }
+      ]
+    },
+    {
+      "id": "pattern-ii-unique-path-ii",
+      "title": "Pattern II - Unique Path II",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-ii-unique-path-ii/01.cpp",
+          "language": "C++",
+          "sha256": "5353014bebad58e31ed9d2f33a0639cba6950a07825486d88f5c3f0b568e6c4b"
+        }
+      ]
+    },
+    {
+      "id": "pattern-iii-longest-common-subsequence",
+      "title": "Pattern III - Longest Common Subsequence",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-iii-longest-common-subsequence/01.cpp",
+          "language": "C++",
+          "sha256": "87788b3f1f9ad7dd8efe67f158f4310fea8e573bc651c5de6726f59fcd33a984"
+        }
+      ]
+    },
+    {
+      "id": "pattern-iii-edit-distance",
+      "title": "Pattern III - Edit Distance",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-iii-edit-distance/01.cpp",
+          "language": "C++",
+          "sha256": "a3515901cfe2a3f8e7f71c5c7490adde70ad8e18243e00ff874abc8557e915cd"
+        }
+      ]
+    },
+    {
+      "id": "pattern-iv-longest-palindromic-subsequence",
+      "title": "Pattern IV - Longest Palindromic Subsequence",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-iv-longest-palindromic-subsequence/01.cpp",
+          "language": "C++",
+          "sha256": "d5651d6cd831df8b29232058dd4e0b9c576e5ffe6c7023e0b11a818186db208b"
+        }
+      ]
+    },
+    {
+      "id": "pattern-iv-loop-logic",
+      "title": "Pattern IV (LOOP LOGIC)",
+      "topic": "Dynamic programming",
+      "kind": "note",
+      "blocks": [
+        {
+          "path": "pattern-iv-loop-logic/01.cpp",
+          "language": "C++",
+          "sha256": "c7935a454f63bd3711ad67ac75d07759d39a9fa1996d8cb569d80debc8bbc1fd"
+        }
+      ]
+    },
+    {
+      "id": "pattern-iv-longest-palindromic-subsequence-optimised",
+      "title": "Pattern IV - Longest Palindromic Subsequence (optimised)",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-iv-longest-palindromic-subsequence-optimised/01.cpp",
+          "language": "C++",
+          "sha256": "33b6b492fe7a78206ae4bc6f5e23e96bdb64fb6fcd1c863b73a5693d04b6475c"
+        }
+      ]
+    },
+    {
+      "id": "pattern-v-longest-increasing-subsequence",
+      "title": "Pattern V  - Longest Increasing Subsequence",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-v-longest-increasing-subsequence/01.cpp",
+          "language": "C++",
+          "sha256": "1b19cda5ad953ce6c8d1cdded6bb88ad5c1bafaed67bdbdba3d5c607ff65f32d"
+        }
+      ]
+    },
+    {
+      "id": "pattern-vi-partition-array-of-maximum",
+      "title": "Pattern VI - Partition array of maximum",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-vi-partition-array-of-maximum/01.cpp",
+          "language": "C++",
+          "sha256": "7d3a1f896a434050070e5a10cc2b0a6590a34c4dd55bfd7be15c719fd46cdfec"
+        }
+      ]
+    },
+    {
+      "id": "pattern-iv-palindrome-substring",
+      "title": "Pattern IV - Palindrome Substring",
+      "topic": "Dynamic programming",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pattern-iv-palindrome-substring/01.cpp",
+          "language": "C++",
+          "sha256": "65d482d316bdefd30d1cfcf30857f2589ff7aea56d47bef43c7ea7a3f567c1e2"
+        }
+      ]
+    },
+    {
+      "id": "pattern-types",
+      "title": "Pattern Types",
+      "topic": "Dynamic programming",
+      "kind": "note",
+      "blocks": [
+        {
+          "path": "pattern-types/01.txt",
+          "language": "Text",
+          "sha256": "e5b1c8c6b166226eee4f1d0f7f1f85a9d845262ea01671d4eb6d736c51a8b99a"
+        }
+      ]
+    },
+    {
+      "id": "string-words-to-vector",
+      "title": "string-words-to-vector",
+      "topic": "Strings",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "string-words-to-vector/01.cpp",
+          "language": "C++",
+          "sha256": "b6a3635aa4f087e7c53d4ce4c94bda67596c2fe90a3f3f6252c2ef3ddad0cce1"
+        }
+      ]
+    },
+    {
+      "id": "string-to-word-from-loop",
+      "title": "string-to-word-from-loop",
+      "topic": "Strings",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "string-to-word-from-loop/01.cpp",
+          "language": "C++",
+          "sha256": "a17fff4a863e2e266755e1fcc1627b1b3694a5a56b9a61924e3eddb635ea1fe1"
+        }
+      ]
+    },
+    {
+      "id": "string-to-number-ascii",
+      "title": "String to Number (ASCII)",
+      "topic": "Strings",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "string-to-number-ascii/01.cpp",
+          "language": "C++",
+          "sha256": "0273d71f521a379f41f6a61dd3695a78e0424ef6eb4ad6fcd935ab22dc5cddf7"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-string-time-12-30pm",
+      "title": "Hybrid String - time 12:30PM",
+      "topic": "Strings",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "hybrid-string-time-12-30pm/01.cpp",
+          "language": "C++",
+          "sha256": "e48bbb39414a1304fa37752bc4e2c3d032a7e1339d7eac305e6d129569793553"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-string-ii-time-12-30pm",
+      "title": "Hybrid String II - time 12:30PM",
+      "topic": "Strings",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "hybrid-string-ii-time-12-30pm/01.cpp",
+          "language": "C++",
+          "sha256": "600fb8eec49c919ac6f6b8c2c3d46cdbe0e690578e0b782ce8f9761cc132c425"
+        }
+      ]
+    },
+    {
+      "id": "input-print-transpose-diagonal",
+      "title": "Input , print , transpose , diagonal",
+      "topic": "2D matrix",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "input-print-transpose-diagonal/01.cpp",
+          "language": "C++",
+          "sha256": "aff47fd2dfad8cb15d89778c5bf37359d34f5541d8a11d97cff354aff24c9703"
+        }
+      ]
+    },
+    {
+      "id": "print-all-subsets",
+      "title": "Print all Subsets",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "print-all-subsets/01.cpp",
+          "language": "C++",
+          "sha256": "6097e58e09e93e003ac077023457b92d3fac497a771995c9d4f9469b1c020910"
+        }
+      ]
+    },
+    {
+      "id": "print-all-subsets-duplicates-version",
+      "title": "Print all subsets - Duplicates version",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "print-all-subsets-duplicates-version/01.cpp",
+          "language": "C++",
+          "sha256": "a997bd3c85527ae1f7f4211f5d75d86659eb7b6013cbbf0ad1d09edded5ce824"
+        }
+      ]
+    },
+    {
+      "id": "permutations-of-elements",
+      "title": "Permutations of Elements",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "permutations-of-elements/01.cpp",
+          "language": "C++",
+          "sha256": "633bb6856e6e97b343db3a142a6c646e73f0a8697625cf0e9fa48e1d22188ebf"
+        }
+      ]
+    },
+    {
+      "id": "n-queen",
+      "title": "N-Queen",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "n-queen/01.cpp",
+          "language": "C++",
+          "sha256": "445acf6a282c9f5ad755bd762c670ce8a90a541d04c400740bae22e66e3c08ef"
+        },
+        {
+          "path": "n-queen/02.cpp",
+          "language": "C++",
+          "sha256": "2b1af03c14ebe92a1dadad670a8d570762b74ef569512216a9189b9798489f62"
+        }
+      ]
+    },
+    {
+      "id": "sudoku-solver",
+      "title": "Sudoku Solver",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "sudoku-solver/01.cpp",
+          "language": "C++",
+          "sha256": "6ef76fe37c341cabf685dea6b366d78208658578039380334f51a288fdcb8d0a"
+        }
+      ]
+    },
+    {
+      "id": "rat-in-a-maze",
+      "title": "Rat in a Maze",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "rat-in-a-maze/01.cpp",
+          "language": "C++",
+          "sha256": "33b8c2bdbddab4edc9af6d1b9f0c9cea8b0e487a22bf99e4d8eb354578fdd0fb"
+        },
+        {
+          "path": "rat-in-a-maze/02.txt",
+          "language": "Text",
+          "sha256": "cf83a89f7a374fce9274903cc7f3b6d71e5e21b8e0424c391b93226324396c57"
+        }
+      ]
+    },
+    {
+      "id": "combination-sum",
+      "title": "Combination Sum",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "combination-sum/01.cpp",
+          "language": "C++",
+          "sha256": "c980ea76cbdf0061bd58f4f27dc87189b6ca4f6782f00abde7ebe926d106e7ad"
+        }
+      ]
+    },
+    {
+      "id": "pallindrome-partition-backtracking",
+      "title": "Pallindrome Partition - Backtracking",
+      "topic": "Recursion and backtracking",
+      "kind": "problem",
+      "blocks": [
+        {
+          "path": "pallindrome-partition-backtracking/01.cpp",
+          "language": "C++",
+          "sha256": "4ff967069adb973b016fb23d2fda4e24ce251f09257ab1b3ec7996121d4ce8d0"
+        }
+      ]
+    },
+    {
+      "id": "coding-questions",
+      "title": "Coding Questions",
+      "topic": "Templates and collections",
+      "kind": "note",
+      "blocks": [
+        {
+          "path": "coding-questions/01.cpp",
+          "language": "C++",
+          "sha256": "f51e012242b0d09bcbd1b53fd61ff3b2ba2bf9faa401525b40f73fe984f57a15"
+        }
+      ]
+    },
+    {
+      "id": "boilerplate-code-input",
+      "title": "BOILERPLATE CODE (INPUT)",
+      "topic": "Templates and collections",
+      "kind": "template",
+      "blocks": [
+        {
+          "path": "boilerplate-code-input/01.cpp",
+          "language": "C++",
+          "sha256": "1ea4322f2d7969cddaa7589e388bdb633979151d2ac4fe9e87b0bdedab6264a3"
+        }
+      ]
+    },
+    {
+      "id": "ans-boilerplate-input-code",
+      "title": "ANS (BOILERPLATE INPUT CODE)",
+      "topic": "Templates and collections",
+      "kind": "template",
+      "blocks": [
+        {
+          "path": "ans-boilerplate-input-code/01.cpp",
+          "language": "C++",
+          "sha256": "3a6f6f846f70afa711be98dbe269bf3ec502dcd232d292976de09589854e3fae"
+        }
+      ]
+    }
+  ]
+}

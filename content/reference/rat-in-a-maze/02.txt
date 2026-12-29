@@ -1,0 +1,5 @@
+Optimisation 
+============
+make it up instead of a new vis matrix grid ,
+we can consider the visited as mat[i][j] as -1 and then 
+making it to be 1 again to move again for backtracting step

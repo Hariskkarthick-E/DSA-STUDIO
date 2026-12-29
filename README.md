@@ -1,25 +1,23 @@
 # SAN DSA Studio
 
-A Windows-first, local-first C++ DSA practice workspace built around the owner's own implementations, notes, templates and revision workflow. This is not a clone of an online judge.
+A Windows-first, local-first C++ DSA practice workspace built around the owner's own implementations, templates and revision workflow.
 
-**Project status: Phase 0 — architecture review.** No desktop application, cloud account, compiler integration or judging service has been implemented yet.
+**Current milestone: Code Reference page and repository-backed code collection.** The desktop app and native judge are not implemented yet.
 
-## Principles
+## Open Code Reference
 
-- Keep imported original C++ and notes unchanged. Corrections and practice attempts are separate versions.
-- Practice both complete stdin/stdout programs and function-based exercises with custom data structures.
-- Work offline after setup; use optional online sign-in/sync for private account data and approved shared problems.
-- Preserve the supplied glass-style design, eight views and rounded typography.
-- Never publish private source material, account data, keys, or unapproved problems.
+The dedicated reference page contains 88 entries (91 original code/text blocks) organized into topics, practice problems, templates and notes. Source files live in [content/reference](content/reference), indexed by [catalogue.json](content/reference/catalogue.json). No Notion login, API, runtime import, external account or database is required for reference browsing.
 
-## Proposed stack
+Clone this repository, then from its root run:
 
-Tauri 2 / Rust, Svelte 5 / TypeScript / Vite, CodeMirror 6, SQLite, GCC or Clang (C++17 default; C++20/23 when supported), clangd, SVG/Canvas. Sanity stores only approved shared content; Supabase Auth/Postgres handles account-owned sync. Dependency versions will be resolved and locked with an actual build in the desktop foundation phase.
+```sh
+python -m http.server 8000
+```
 
-## Development
+Open http://localhost:8000/reference/ in your browser. Search titles/topics, filter by topic or type, switch between original variants, view raw code or copy the code. Use an HTTP server rather than opening the HTML as a file. No external frontend dependencies. The reference files are intentionally public at the owner's direction; never put secrets or account-specific progress into this collection. Code is displayed unchanged, not guaranteed to compile as a standalone program.
 
-Use Windows x86-64 with WebView2, Visual Studio C++ build tools/Windows SDK (Rust MSVC target), Rust stable, a supported Node LTS and a separate GCC/Clang C++ toolchain. Verify exact prerequisites when setting up Phase 1. No install commands are needed for this documentation-only phase.
+## Proposed desktop stack
 
-Read [ROADMAP.md](ROADMAP.md) first (phase gates), then [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [SECURITY.md](SECURITY.md), [PERFORMANCE.md](PERFORMANCE.md) and [TESTING.md](TESTING.md).
+Tauri 2 / Rust, Svelte 5 / TypeScript / Vite, CodeMirror 6, SQLite, GCC or Clang (C++17 default; C++20/23 when supported), clangd, SVG/Canvas. Optional account features can be considered later; they are not required for the code reference page.
 
-The public repository deliberately excludes the owner's Notion export, source catalogue, personal solutions and notes. Store these privately outside Git. Phase 1 starts only after Phase 0 approval.
+Read [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [SECURITY.md](SECURITY.md), [PERFORMANCE.md](PERFORMANCE.md) and [TESTING.md](TESTING.md).

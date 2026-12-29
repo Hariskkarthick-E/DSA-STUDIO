@@ -15,28 +15,29 @@ src-tauri/
   src/execution/          bounded process lifecycle, Windows Job Objects
   src/judge/              per-case results and comparison
   src/harness/            typed structure adapters and generation
-  src/import/             private Notion ingestion
   src/storage/            account-scoped SQLite, migrations
   src/sync/               auth, outbox, shared-content cache
   src/trace/              versioned deterministic trace events
   capabilities/           least privilege permissions
   migrations/             local schema evolution
-content/                  approved public problem fixtures only
+content/reference/        repository-backed reference catalogue and original code
+reference/                standalone reference page (implemented)
+content/problems/         approved public judge fixtures (future)
 tests/                    synthetic fixtures, integration/e2e checks
 scripts/                  setup and import tooling (no private files)
 ```
 
-These directories are planned, not implemented. Svelte owns view state; Rust owns filesystem, compiler/process, persistence and network boundaries. UI goes through typed invoke commands and execution events, not direct shell or DB access. Run jobs outside UI thread; one bounded job queue per active profile initially. Events carry job ID and sequence to ignore stale results.
+The repository-backed reference collection and standalone reference page are implemented; the desktop directories are planned. Svelte owns view state; Rust owns filesystem, compiler/process, persistence and network boundaries. UI goes through typed invoke commands and execution events, not direct shell or DB access. Run jobs outside UI thread; one bounded job queue per active profile initially. Events carry job ID and sequence to ignore stale results.
 
 ## Content and practice model
 
-The user's catalogue IDs are the identity keys, not filenames or normalized titles. Import Markdown by matching its trailing 32-character ID; retain raw Markdown bytes and raw code blocks with hashes and offsets, notes and metadata, including language, category, read/favorite flags where supplied. Handle multiple sections in one page by stable derived child IDs; keep the parent and source reference private. Parse fences without normalizing line endings, code whitespace or spelling. Store all variants separately. Preserve original `solution_cpp` exactly; never overwrite it with suggested corrections.
+The repository is the source of truth for the public reference collection. No Notion service, integration, account, import wizard or source links are needed. Each entry has a readable stable slug, title, topic, kind (problem/template/note), and ordered code blocks (path, language, SHA-256). Original code bytes live in separate source files; do not overwrite them when adding corrections or practice variants. Missing statements/tests stay missing; fragments and templates are not automatically judgeable.
 
-Proposed import fields: source_id, record_id, parent_id, raw_markdown, title, topic, kind (problem/template/note), private_source_url, solution_cpp (nullable), code_blocks, notes, statement, difficulty, starter_code, tests, content_status, source_hash. Missing fields remain null (no tests = empty list). Ambiguity remains pending manual review; no automatic claim that a code fence is a runnable problem. Idempotent import by source ID/hash; a changed source creates a reviewed revision. Original, correction (with reason), and practice draft are separate records. Templates and notes never receive verdicts.
+The standalone reference view fetches the repository catalogue and selected source file over HTTP, renders code as text, filters by topic/type/title, preserves separate variants, and supports copy/raw view and appearance. Later port to Svelte and bundle the catalogue/files as read-only desktop resources for offline reference. Do not require an online connection or account to read bundled code.
 
 Practice flow: select own topic/entry → choose blank recall, starter, original-reference view, or resume own draft → edit full program or function → run custom input → inspect results against approved tests → save attempt → revision notebook. Do not force a Solution class or another platform's signatures. Original reference is reveal-on-demand. Independent educational visualisers do not depend on arbitrary source parsing.
 
-SQLite per-user database: sources, entries, code_versions, drafts, test_cases, runs, submissions, progress, notes, trace_sessions, preferences, outbox, schema_migrations. Foreign keys, unique source IDs, transactions and explicit schema versions. Separate shared content cache; never store private data in it. Derived analytics from real attempts only.
+SQLite local database: entries, code_versions, drafts, test_cases, runs, submissions, progress, notes, trace_sessions, preferences, outbox, schema_migrations. Foreign keys, unique source IDs, transactions and explicit schema versions. Reference content is bundled read-only separately from editable user state. Derived analytics from real attempts only.
 
 ## Compiler and judging
 
@@ -54,10 +55,10 @@ Judge outcomes: accepted, wrong answer, compile error, runtime error, timeout, o
 
 Versioned trace envelope with algorithm ID, input, initial state and event sequence (compare, visit, swap, edge relax, push/pop, table update, message). Pure reducer + checkpoints enables step forward/back, timeline, replay, speed, pseudocode highlight. Built-in traces are deterministic; user-written programs need explicit instrumentation. Canvas for large graphs, SVG for smaller trees and accessible views.
 
-## Optional shared content and account sync
+## Optional future shared content and account sync
 
-Sanity: topic + problem with approval state, slug, statement, difficulty, starter, tests/hints and version. Public reads only approved published records; publishing performed in trusted admin tooling, never via desktop write token. Cache content versions for offline replay. Supabase: Auth email/Google, Postgres ownership tables solutions/submissions/progress/notes with RLS on all operations. Account first sign-in online; per-account storage and Windows credential-store tokens; offline usage after authorization with explicit local profile. Never migrate personal import to a different account by default. Sync via idempotent UUIDs and version checks/outbox; show conflicts for user review instead of silently discarding edits. Switching profile closes DB, cancels jobs, clears UI, swaps tokens and opens only matching DB. No service-role key in desktop.
+Sanity: topic + problem with approval state, slug, statement, difficulty, starter, tests/hints and version. Public reads only approved published records; publishing performed in trusted admin tooling, never via desktop write token. Cache content versions for offline replay. Supabase: Auth email/Google, Postgres ownership tables solutions/submissions/progress/notes with RLS on all operations. Account first sign-in online; per-account storage and Windows credential-store tokens; offline usage after authorization with explicit local profile. Reference files are public by owner approval; do not migrate private drafts or account data to a different account. Sync via idempotent UUIDs and version checks/outbox; show conflicts for user review instead of silently discarding edits. Switching profile closes DB, cancels jobs, clears UI, swaps tokens and opens only matching DB. No service-role key in desktop.
 
 ## Proposed IPC contract
 
-`compiler_status`, `configure_compiler`, `list_entries`, `read_entry`, `save_draft`, `start_run`, `cancel_run`, `list_runs`, `import_preview`, `confirm_import`, `activate_profile`, `sync_status`; each authenticates active profile, validates shapes, limits size and uses structured errors. No unrestricted path/command argument. Files selected via controlled picker and approved import roots.
+`compiler_status`, `configure_compiler`, `list_entries`, `read_entry`, `save_draft`, `start_run`, `cancel_run`, `list_runs`, `activate_profile`, `sync_status`; each authenticates active profile, validates shapes, limits size and uses structured errors. No unrestricted path/command argument. Reference resource paths are validated and confined to bundled content.

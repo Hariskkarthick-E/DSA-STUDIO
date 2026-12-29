@@ -1,16 +1,21 @@
-# Test strategy
+# Testing strategy
 
-## Phase 0 observations
+## Code Reference milestone
 
-Repository access confirmed writable; existing main branch contained an initial README. Supplied catalogue/export reconciliation was performed read-only by exact page ID; all catalogue IDs had a matching Markdown page. No private data is being committed. A synthetic two-integer-addition program compiled and ran via available GCC under -std=c++17, -std=c++20 and -std=c++23. All three produced expected output 7. No Rust, Tauri, account, application or Windows tests ran. No app exists yet.
+- Source collection: 88 entries, 91 non-empty fenced blocks (89 classified C++, 2 text). One empty placeholder excluded. The original code block bytes were preserved; titles/topics/types were retained but external source links and raw exports were not included.
+- `python tests/reference_integrity.py`: verified each listed file exists, is non-empty UTF-8, matches its recorded SHA-256 digest, and has a unique identity and path; all source files are catalogued. Passed for 88 entries and 91 files.
+- `node --check reference/app.js`: passed.
+- Chromium end-to-end test could not launch because the installed wrapper has no browser binary. No browser-rendering pass is claimed.
+- These are references, not 88 validated judging problems; source snippets may require setup or completion.
 
-## Phase gates
+## Earlier Phase 0 observations
 
-1. Import: synthetic ZIP fixture with unicode filenames, duplicate ID, invalid path, multiple C++ fences, missing page, CRLF, empty notes and code, multi-problem collection. Reject unsafe paths/oversize; verify hashes and exact original bytes; repeat import without duplicating data. Compare all user entries privately; list unresolved fields. Originals vs corrections immutable and distinct.
-2. Compiler/process: compiler absent and invalid version, success, syntax errors, nonzero exit, timeout, cancellation including child processes, concurrent stdout/stderr flood, stdin EOF, cleanup, Unicode paths and spaces; Windows-specific Job Object test. Judge fixtures: empty input, duplicates, boundary values, matrix, cyclic/circular lists, nullable/deep trees, disconnected/directed/weighted graphs, comparator edge cases. Run original code only with authorization and reviewed tests.
-3. Shared content: approved-only publishing, version change, offline cache, stale cache and reconnect. Never publish private records.
-4. Accounts: RLS tests as A and B with cross-user select/insert/update/delete, FK ownership, sign-out/profile switch while a job runs, offline save/reconnect, conflict, backup and restore. Use test accounts and no real credentials in fixtures.
-5. UI: component tests for theme, empty/loaded/error states, navigation, editor and keyboard; smoke tests for traces step/reverse/replay; resume drafts and verify displayed run results derive from actual data. Accessibility and layout at laptop sizes.
-6. Windows release: installer, clean-machine first-run, compiler setup, offline practice, update/rollback/storage recovery, performance measurements documented in PERFORMANCE.md.
+Standalone GCC smoke program passed under C++17, C++20 and C++23 in Linux. No desktop application or Windows testing performed.
 
-Generated problem tests are labeled generated and unapproved until user review; do not establish correctness merely by matching private solution output. Use independently calculated expected values and/or reviewed reference implementations. Test commands and real results added as code lands; do not mark future gates passed.
+## Future gates
+
+- Desktop shell: build on supported target; integrate reference content offline, test navigation, theme, search, variant selection, clipboard, raw view and small-window layouts.
+- Compiler/process: missing compiler, syntax errors, success, nonzero exit, timeout, cancellation and child-process termination, bounded output, stdin EOF, cleanup, Unicode paths; Windows Job Object tests.
+- Judge: empty inputs, duplicate/boundary cases, matrix, circular linked list, nullable/deep tree and graph fixtures; independent expected results and comparator checks. Mark generated tests unapproved until reviewed.
+- Optional cloud: versioning and offline caching, two-account RLS tests for select/insert/update/delete, profile isolation, sync conflicts, sign-out and backup/recovery.
+- Release: real Windows installer, accessibility, offline practice, measured startup/memory/CPU, recovery. Never fabricate measurements.
