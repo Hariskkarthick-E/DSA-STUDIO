@@ -98,7 +98,7 @@ function practise(x){
  t.value=v;paint();renderRunState();
  t.oninput=()=>{if(runReports.delete(draftKey()))renderRunState();if(!t.hidden)paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
  const getCustom=mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items));
- if(!variant)mountJudge(profiles.get(cur.id),run,getCustom);
+ if(!variant)mountJudge(profiles.get(cur.id),run,getCustom,ref());
  renderRunState();
  workspace=mountWorkspace({root:m.firstElementChild.lastElementChild,field:t,standard:$('std'),nativeApi,ready:!!nativeStatus?.engineReady,showDiagnostics:rows=>{pendingDiagnostics=rows;applyDiagnostics?.(rows)}});
  import('./editor.bundle.js').then(({enhance,markDiagnostics})=>{
@@ -127,7 +127,7 @@ async function run(cases,profile){
    });
    const summary=profile?judgeSummary(results,cases.length,job.stopping):results.filter(r=>r.pass).length+' of '+cases.length+' passed. '+results.length+' executed.';
    const details=results.map(({index,pass,result,expected})=>{
-    const title='Case '+(index+1)+' · '+(profile?'Input '+JSON.stringify(cases[index].input)+' · ':'');
+    const title='Case '+(profile?.caseNumber??(index+1))+' · '+(profile?'Input '+JSON.stringify(cases[index].input)+' · ':'');
     if(pass)return title+'Passed';
     if(result.status!=='completed')return title+formatRunResult(result);
     return title+'Wrong answer\nExpected: '+JSON.stringify(expected)+'\nActual: '+JSON.stringify(result.stdout);

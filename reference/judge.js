@@ -23,7 +23,85 @@ function rows(call,tests,limit,prepare=''){
   for(auto& answer:rows){ cout<<"["; ${printVector} cout<<"]"<<endl; }`);
 }
 const grid='int m,n; if(!(cin>>m>>n)||m<1||n<1||m>1000||n>1000) return 2; vector<vector<int>> grid(m,vector<int>(n)); for(auto& row:grid) for(auto& x:row) if(!(cin>>x)||(x!=0&&x!=1)) return 2;';
+const edgeFormat='vertex count, edge count, then zero-based endpoint pairs';
+const graphHeader=`
+#include <list>
+#include <queue>
+struct Graph {
+ int v;
+ list<int>* l;
+ explicit Graph(int n):v(n),l(new list<int>[n]){}
+ ~Graph(){delete[] l;}
+};`;
+function graph(call,directed,tests,body,description=''){
+ const read=`int n,m; if(!(cin>>n>>m)||n<1||n>10000||m<0||m>100000)return 2;
+ Graph dataGraph(n); Graph* g=&dataGraph;
+ vector<pair<int,int>> edges;
+ for(int i=0;i<m;i++){
+  int a,b; if(!(cin>>a>>b)||a<0||b<0||a>=n||b>=n)return 2;
+  edges.emplace_back(a,b); g->l[a].push_back(b);
+  ${directed?'':'g->l[b].push_back(a);'}
+ }`;
+ return {...profile(call,read,edgeFormat+' ('+(directed?'directed':'undirected')+'). Graph with v and list<int>* l is supplied. '+description,tests,body),header:graphHeader};
+}
+const cycles=[['1 0',0],['4 3 0 1 1 2 1 3',0],['3 3 0 1 1 2 2 0',1],['5 3 2 3 3 4 4 2',1]];
+const dags=[['1 0','VALID'],['4 4 0 1 0 2 1 3 2 3','VALID'],['5 2 3 1 2 4','VALID'],['4 3 3 2 2 1 1 0','VALID']];
+const validateOrder=`
+ vector<int> pos(n,-1);
+ bool valid=order.size()==size_t(n);
+ for(int i=0;valid&&i<n;i++){
+  int x=order[i]; if(x<0||x>=n||pos[x]!=-1)valid=false;
+  else pos[x]=i;
+ }
+ for(auto e:edges)if(pos[e.first]>=pos[e.second])valid=false;
+ cout<<(valid?"VALID":"INVALID");`;
+const dagNote='Use acyclic inputs. Expected VALID for any correct topological order.';
+const levelOrder='level-order values with N for missing children, starting with an integer root';
+const treeRead=`int value; if(!(cin>>value)) return 2;
+ TreeNode* root=new TreeNode(value); queue<TreeNode*> pending; pending.push(root);
+ while(!pending.empty()){
+  auto node=pending.front(); pending.pop();
+  for(auto slot:{&node->left,&node->right}){
+   string token; if(!(cin>>token)) break;
+   if(token=="N")continue;
+   int x; istringstream parse(token); char extra;
+   if(!(parse>>x)||parse>>extra)return 2;
+   *slot=new TreeNode(x);pending.push(*slot);
+  }
+ }`;
+export const structures={
+ 'rotate-circular-ll':program('positive size, names, command count, then CALL or ROTATE k',[
+ ['3 A B C 3 CALL ROTATE 1 CALL','Called:A C \nCurrent:A'],['1 X 2 CALL CALL','Called:X X \nCurrent:X'],['4 A B C D 1 ROTATE 6','Called:\nCurrent:C']]),
+ 'split-circular-ll-into-two-circular-ll-from-mid':program('size (at least 2), then values',[
+ ['2 4 8','First Half:4 \nSecond Half:8 \nBoth Circular: Yes'],['5 1 2 3 4 5','First Half:1 2 3 \nSecond Half:4 5 \nBoth Circular: Yes'],['4 7 7 2 1','First Half:7 7 \nSecond Half:2 1 \nBoth Circular: Yes']]),
+ 'linked-list-input':program('one or more integers until EOF, without a count',[
+ ['7','7 '],['1 2 3','1 2 3 '],['-2 0 -2 4','-2 0 -2 4 ']]),
+ 'linked-list-input-2':profile('linkedlist_input(v)',vector,list+' (include ListNode)',[
+ ['0','EMPTY'],['1 42','42'],['4 3 1 1 -5','3 1 1 -5'],['3 0 2 0','0 2 0']],
+ `auto node=linkedlist_input(v); if(!node) cout<<"EMPTY";
+ for(int i=0;node;i++){if(i>=n){cout<<" EXTRA";break;} if(i)cout<<" ";cout<<node->value;node=node->next;}`),
+ 'dfs-in-post-pre-order-traversal':program(levelOrder,[
+ ['5','5 \n5 \n5 \nsum : 5 count1'],['1 2 3','2 1 3 \n1 2 3 \n2 3 1 \nsum : 6 count3'],['4 N 6 5','4 5 6 \n4 6 5 \n5 6 4 \nsum : 15 count3']]),
+ 'boundary-traversal':{...profile('root->boundarydriver(root)',treeRead,levelOrder+' (include the TreeNode class)',[
+ ['9','9'],['1 2 3 4 5 6 7','1 2 4 5 6 7 3'],['1 N 2 N 3','1 3 2'],['8 4 N 2 N 1','8 4 2 1']],
+ 'auto answer=root->boundarydriver(root); '+printVector),header:'#include <queue>\n#include <sstream>'},
+ 'tree-input-technique':profile('preorder_print(treecreation(v))',vector,list+' in complete-tree level order (include TreeNode)',[
+ ['1 5','5 '],['6 1 2 3 4 5 6','1 2 4 5 3 6 '],['4 8 4 9 2','8 4 2 9 ']],'preorder_print(treecreation(v));'),
+ 'input-graph-undirected-degree-max-degree-edges-vertex':program(edgeFormat,[
+ ['1 0','Vertices: 1\nEdges: 0\nDegrees: 0\nMax Degree: 0'],['4 3 0 1 0 2 0 3','Vertices: 4\nEdges: 3\nDegrees: 3 1 1 1\nMax Degree: 3'],['5 2 1 2 2 3','Vertices: 5\nEdges: 2\nDegrees: 0 1 2 1 0\nMax Degree: 2']]),
+ 'cycle-detection-dfs':graph('cycliccheck(g,vis,-1,i)',false,cycles,
+ 'vector<bool> vis(n); bool found=false; for(int i=0;i<n&&!found;i++)if(!vis[i])found=cycliccheck(g,vis,-1,i); cout<<found;'),
+ 'cycle-detection-bfs':graph('bfs_helper(g)',false,cycles,'bfs_helper(g);'),
+ 'cycle-detection-directed-dfs':graph('dfshelper(g)',true,[
+ ['1 0','no cycle'],['3 3 0 1 1 2 0 2','no cycle'],['3 3 0 1 1 2 2 0','cycle present'],['4 2 1 2 2 1','cycle present']],'dfshelper(g);'),
+ 'topological-sort-dfs':graph('topologicaldfs(g,vis,i,s)',true,dags,
+ 'vector<bool> vis(n); stack<int> s; for(int i=0;i<n;i++)if(!vis[i])topologicaldfs(g,vis,i,s); vector<int> order; while(!s.empty()){order.push_back(s.top());s.pop();}'+validateOrder,dagNote),
+ 'topological-sort-bfs-kahn-algorithm':graph('topologicalsort(g,result)',true,dags,
+ 'vector<int> result;auto order=topologicalsort(g,result);'+validateOrder,dagNote)
+};
+
 export const profiles=new Map(Object.entries({
+ ...structures,
  'selection-sort':sorting('selection_sort'),
  'insertion-sort':sorting('insertion_sort'),
  'merge-sort':profile('merge_sort(v,0,n-1)',vector,list+' (include the merge helper)',sortTests,'merge_sort(v,0,n-1); auto& answer=v; '+printVector),
@@ -79,6 +157,7 @@ export function wrapDraft(profile,draft){
 #include <stack>
 #include <unordered_map>
 using namespace std;
+${profile.header||''}
 #line 1 "draft.cpp"
 ${draft}
 #line 1 "judge.cpp"
@@ -98,7 +177,11 @@ export function judgeSummary(results,total,stopped){
   total>0&&passed===total?'Accepted':'Incomplete';
  return label+' · '+passed+' of '+total+' passed · '+results.length+' checked';
 }
-export function mountJudge(profile,start,getCustom){
+export function testDraft(profile,source){
+ if(profile.program)return source;
+ return source.split(/^[ \t]*int main\s*\(/m)[0].replace(/^#include "(selection|insertion)-sort.h"/gm,'').trimEnd();
+}
+export function mountJudge(profile,start,getCustom,source){
  if(!profile)return;
  const button=document.createElement('button');
  button.id='judge';button.textContent=profile.program?'Judge program':'Judge method';
@@ -109,8 +192,37 @@ export function mountJudge(profile,start,getCustom){
  summary.textContent=profile.call+' · '+profile.cases.length+' judge cases';
  const note=document.createElement('p');
  note.textContent=(profile.program?'Write the complete program including main().':'Write the function or class and helpers without main().')+' Input uses '+profile.format+'. Output spaces matter. Quotes show the exact text and \\n marks a line break.';
- const samples=document.createElement('pre');
- samples.textContent=profile.cases.map(c=>JSON.stringify(c.input)+'  →  '+JSON.stringify(c.expected)).join('\n');
+ const samples=document.createElement('div');
+ function copyButton(title,value){
+  const copy=document.createElement('button');
+  copy.textContent=title;
+  copy.onclick=async()=>{
+   try{
+    await navigator.clipboard.writeText(value);
+    copy.textContent='Copied';
+    setTimeout(()=>{copy.textContent=title},1500);
+   }catch{
+    const box=document.createElement('textarea');
+    box.className='io';box.readOnly=true;box.value=value;
+    box.setAttribute('aria-label',title);
+    copy.after(box);box.focus();box.select();
+    copy.textContent='Press Ctrl+C';
+    box.onblur=()=>{box.remove();copy.textContent=title};
+   }
+  };
+  return copy;
+ }
+ samples.append(copyButton('Copy test code',testDraft(profile,source)));
+ for(const [index,item] of profile.cases.entries()){
+  const row=document.createElement('div'),example=document.createElement('pre');
+  row.className='judge-example';
+  example.textContent=JSON.stringify(item.input)+'  →  '+JSON.stringify(item.expected);
+  row.append(example,copyButton('Copy input',item.input),copyButton('Copy expected',item.expected));
+  const one=document.createElement('button');
+  one.textContent='Judge case '+(index+1);
+  one.onclick=()=>start([item],{...profile,caseNumber:index+1});
+  row.append(one);samples.append(row);
+ }
  const label=document.createElement('label'),include=document.createElement('input');
  include.type='checkbox';label.append(include,' Include My test cases');
  panel.append(summary,note,samples,label);

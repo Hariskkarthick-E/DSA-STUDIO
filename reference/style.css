@@ -82,3 +82,6 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 #assist-bar label{white-space:nowrap;cursor:pointer}
 #smart{accent-color:var(--a);min-height:auto;vertical-align:middle}
 #assist-message{overflow-wrap:anywhere;max-height:6em;overflow:auto}
+.judge-example{border-top:1px solid var(--l);margin:10px 0;padding-bottom:4px}
+.judge-example pre{margin:0;padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.judge-example button{font-size:13px;min-height:34px;padding:4px 10px;margin:0 6px 4px 0}
