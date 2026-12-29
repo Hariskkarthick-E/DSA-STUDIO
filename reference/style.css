@@ -57,3 +57,24 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .case-row{padding:8px 0;border-bottom:1px solid var(--l)}
 .case-row textarea{height:88px}
 .save-status{color:var(--o)}
+
+/* Phase 2C: keep the original theme and adjust only the practice workspace. */
+.practice-split:has(#ref:not([hidden])){grid-template-columns:minmax(0,var(--reference-width,50%)) minmax(0,1fr)}
+.practice-split:has(#ref[hidden]){grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.practice-split:has(#ref:not([hidden])){grid-template-columns:1fr}}
+.practice-split #ref pre,.ed pre,.ed textarea,.ed .cm-editor{font-size:var(--editor-font,14px);line-height:var(--editor-spacing,1.7)}
+.workspace-settings{margin:0 0 10px;border:1px solid var(--l);border-radius:14px;padding:8px 12px}
+.workspace-settings summary{cursor:pointer;font-weight:800}
+.workspace-controls{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:center}
+.workspace-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--m)}
+.workspace-controls input[type=range]{width:120px;min-height:28px;padding:0;accent-color:var(--a)}
+.workspace-controls input[type=checkbox]{min-height:auto;accent-color:var(--a)}
+.syntax-status{color:var(--m);font-size:13px;margin-top:8px}
+#diagnostic-output{max-height:180px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--l);font-size:12px}
+.editor-focus{position:fixed;inset:0;z-index:1000;background:var(--bg);padding:20px;display:flex;flex-direction:column;overflow:auto}
+.editor-focus .ed{flex:1;min-height:150px;height:auto!important}
+.editor-focus .workspace-settings,.editor-focus .run-toolbar{flex:none}
+.editor-focus #diagnostic-output{flex:none}
+
+#focus-output{display:none}.editor-focus #focus-output{display:block;flex:none;max-height:20vh;white-space:pre-wrap;border:1px solid var(--l);margin:8px 0 0}
+@media(max-width:900px){.practice-split .ed pre,.practice-split .ed textarea{font-size:var(--editor-font,14px)!important}}

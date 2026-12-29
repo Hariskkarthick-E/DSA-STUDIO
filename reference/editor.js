@@ -4,6 +4,7 @@ import {EditorView, keymap} from '@codemirror/view';
 import {indentWithTab} from '@codemirror/commands';
 import {syntaxHighlighting,HighlightStyle,indentUnit} from '@codemirror/language';
 import {tags} from '@lezer/highlight';
+import {setDiagnostics, lintGutter} from '@codemirror/lint';
 import {completeFromList} from '@codemirror/autocomplete';
 
 const words = 'int auto double long void bool const std vector string queue stack deque map set unordered_map unordered_set priority_queue cout cin sort reverse swap push_back return while for if else break continue struct class nullptr'.split(' ');
@@ -20,7 +21,7 @@ export function enhance(field,run){
     parent,doc:field.value,
     extensions:[
       keymap.of([{key:'Mod-Enter',run:()=>{run();return true}},indentWithTab]),
-      basicSetup,language,syntaxHighlighting(colors),indentUnit.of('    '),
+      basicSetup,lintGutter(),language,syntaxHighlighting(colors),indentUnit.of('    '),
       language.language.data.of({autocomplete:completeFromList(words)}),
       EditorView.contentAttributes.of({'aria-label':'Your C++ code',spellcheck:'false'}),
       EditorView.updateListener.of(update=>{
@@ -34,4 +35,13 @@ export function enhance(field,run){
   field.hidden=true;
   parent.querySelector('#mir').hidden=true;
   return view;
+}
+
+export function markDiagnostics(view,rows){
+ if(!view)return;
+ const doc=view.state.doc;
+ view.dispatch(setDiagnostics(view.state,rows.filter(row=>row.line>=1&&row.line<=doc.lines).map(row=>{
+  const line=doc.line(row.line);
+  return {from:line.from,to:line.to,severity:row.severity,message:'Column '+row.column+': '+row.message};
+ })));
 }

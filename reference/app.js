@@ -1,6 +1,7 @@
 import {mountCases,checkCases} from './cases.js';
-let editor;
-function disposeEditor(){editor?.destroy();editor=null}
+import {mountWorkspace, readPreferences} from './workspace.js';
+let editor,workspace,applyDiagnostics,pendingDiagnostics=[];
+function disposeEditor(){workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
 import {loadCatalogue} from './catalogue.js';
 import {formatRunResult} from './runner-ui.js';
 const m=document.getElementById('m'),q=document.getElementById('q');
@@ -88,14 +89,15 @@ function practise(x){
  let v='';try{v=localStorage.getItem(draftKey())||''}catch(e){}
  disposeEditor();
  m.firstElementChild.classList.add('wide');
- m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span></div><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><details class="cases"><summary>My test cases</summary><p>Compare stdout exactly, ignoring Windows line endings and one final newline. Each case recompiles your program.</p><fieldset style="border:0;padding:0;min-width:0"><div class="case-list"></div><div class="case-heading"><button class="add-case">Add case from input</button><button class="test-all" aria-pressed="true">Run tests</button></div></fieldset><span role="status" class="save-status"></span></details><div id="res" aria-live="polite"></div>`;
+ m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two practice-split"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div id="typing-panel"><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span><button id="syntax">Check syntax</button><button id="focus" aria-pressed="false">Focus editor</button></div><details class="workspace-settings"><summary>Workspace settings</summary><div class="workspace-controls"><label>Compiler <select id="compiler"><option value="auto">Auto</option><option value="gcc">GCC (g++)</option><option value="clang">Clang (clang++)</option></select></label><label>Execution limit <select id="seconds">${Array.from({length:15},(_,i)=>`<option value="${i+1}">${i+1} s</option>`).join('')}</select></label><label>Font size <span id="font-value"></span><input id="font-size" type="range" min="12" max="24"></label><label>Line spacing <span id="spacing-value"></span><input id="line-spacing" type="range" min="13" max="22"></label><label>Reference width <span id="split-value"></span><input id="split" type="range" min="30" max="70"></label><label class="live"><input id="live-check" type="checkbox"> Check syntax while typing</label></div></details><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div><div id="syntax-status" role="status" class="syntax-status"></div><pre id="diagnostic-output" hidden tabindex="0"></pre><pre id="focus-output" aria-label="Program output" tabindex="0"></pre></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><details class="cases"><summary>My test cases</summary><p>Compare stdout exactly, ignoring Windows line endings and one final newline. Each case recompiles your program.</p><fieldset style="border:0;padding:0;min-width:0"><div class="case-list"></div><div class="case-heading"><button class="add-case">Add case from input</button><button class="test-all" aria-pressed="true">Run tests</button></div></fieldset><span role="status" class="save-status"></span></details><div id="res" aria-live="polite"></div>`;
  const t=$('ta'),p=$('mir');let esc=false;
  const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.value=v;paint();renderRunState();
  t.oninput=()=>{if(!t.hidden)paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
  mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items));
- import('./editor.bundle.js').then(({enhance})=>{
-   if(t.isConnected)editor=enhance(t,run);
+ workspace=mountWorkspace({root:m.firstElementChild.lastElementChild,field:t,standard:$('std'),nativeApi,ready:!!nativeStatus?.engineReady,showDiagnostics:rows=>{pendingDiagnostics=rows;applyDiagnostics?.(rows)}});
+ import('./editor.bundle.js').then(({enhance,markDiagnostics})=>{
+   if(t.isConnected){editor=enhance(t,run);applyDiagnostics=rows=>markDiagnostics(editor,rows);applyDiagnostics(pendingDiagnostics)}
  }).catch(()=>{if(t.isConnected)document.querySelector('.save-status').textContent='Basic editor active. Build the desktop assets to enable CodeMirror.'});
  t.onscroll=()=>{p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return run()}if(e.key==='Escape'){esc=true;return}if((e.key==='Tab'&&!esc&&!e.shiftKey)||e.key==='Enter'){e.preventDefault();let s='    ';if(e.key==='Enter'){const l=t.value.slice(0,t.selectionStart).split('\n').pop();s='\n'+l.match(/^\s*/)[0]+(l.trim().endsWith('{')?'    ':'')}t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.oninput()}esc=false};
@@ -106,11 +108,12 @@ async function run(cases){
  if(!out||!go||activeRun)return;
  if(!nativeApi||!nativeStatus?.engineReady){out.textContent=nativeMessage()+' Nothing was compiled or run.';return}
  const code=$('ta').value,input=$('in').value,standard=$('std').value,key=draftKey();
+ const prefs=workspace?.preferences||readPreferences();
  if(!code.trim()){out.textContent='Type some C++ code first.';return}
  activeRun={key,stopping:false,batch:!!cases};
  renderRunState();
  try{
-  const invoke=input=>nativeApi.invoke('run_code',{code,input,standard});
+  const invoke=input=>nativeApi.invoke('run_code',{code,input,standard,compilerPreference:prefs.compiler,timeoutMs:prefs.seconds*1000});
   if(cases){
    const job=activeRun;
    const results=await checkCases(cases,invoke,()=>job.stopping,rows=>{

@@ -28,6 +28,10 @@ pub struct Compiler {
 
 /// Use only known compiler executable names in absolute PATH directories.
 pub fn find_compiler() -> Option<Compiler> {
+    find_selected_compiler("auto")
+}
+
+pub fn find_selected_compiler(preference: &str) -> Option<Compiler> {
     let path = std::env::var_os("PATH")?;
     #[cfg(windows)]
     let names = ["g++.exe", "clang++.exe"];
@@ -35,6 +39,11 @@ pub fn find_compiler() -> Option<Compiler> {
     let names = ["g++", "clang++"];
     for directory in std::env::split_paths(&path).filter(|p| p.is_absolute()) {
         for name in names {
+            if (preference == "gcc" && !name.starts_with("g++"))
+                || (preference == "clang" && !name.starts_with("clang++"))
+                || !matches!(preference, "auto" | "gcc" | "clang") {
+                continue;
+            }
             let candidate = directory.join(name);
             if candidate.is_file() {
                 // Retain the original executable name: clang++ selects C++ behavior
@@ -184,11 +193,27 @@ pub fn execute(
     standard: &str,
     cancel: Arc<AtomicBool>,
 ) -> Result<RunResult, String> {
+    execute_configured(code, input, standard, "auto", RUN_TIMEOUT.as_millis() as u64, cancel)
+}
+
+pub fn validate_options(preference: &str, timeout_ms: u64) -> Result<(), String> {
+    if !matches!(preference, "auto" | "gcc" | "clang") {
+        return Err("Unsupported compiler preference.".into());
+    }
+    if !(1000..=15000).contains(&timeout_ms) {
+        return Err("Execution time limit must be 1–15 seconds.".into());
+    }
+    Ok(())
+}
+
+pub fn execute_configured(code: &str, input: &str, standard: &str, preference: &str,
+    timeout_ms: u64, cancel: Arc<AtomicBool>) -> Result<RunResult, String> {
     validate_request(code, input, standard)?;
-    let Some(compiler) = find_compiler() else {
+    validate_options(preference, timeout_ms)?;
+    let Some(compiler) = find_selected_compiler(preference) else {
         return Ok(RunResult::new(None).finish(
             Verdict::CompilerMissing, "setup",
-            "No g++ or clang++ found on PATH. Install a C++ compiler, add its bin directory to PATH, and restart SAN DSA Studio.",
+            "Selected C++ compiler not found on PATH. Install it or choose Auto in Workspace settings.",
         ));
     };
     Ok(execute_with(
@@ -198,9 +223,43 @@ pub fn execute(
         standard,
         &cancel,
         COMPILE_TIMEOUT,
-        RUN_TIMEOUT,
+        Duration::from_millis(timeout_ms),
         MAX_OUTPUT,
     ))
+}
+
+/// Compile for diagnostics only; never link or execute the draft.
+pub fn syntax_check(code: &str, standard: &str, preference: &str,
+    cancel: Arc<AtomicBool>) -> Result<RunResult, String> {
+    validate_request(code, "", standard)?;
+    validate_options(preference, 5000)?;
+    let Some(compiler) = find_selected_compiler(preference) else {
+        return Ok(RunResult::new(None).finish(Verdict::CompilerMissing, "check", "Selected compiler not found on PATH."));
+    };
+    let mut result = RunResult::new(Some(compiler.name.clone()));
+    let directory = tempfile::Builder::new().prefix("san-dsa-check-").tempdir()
+        .map_err(|e| format!("Cannot create check directory: {e}"))?;
+    let source = directory.path().join("main.cpp");
+    std::fs::write(&source, code).map_err(|e| format!("Cannot write source: {e}"))?;
+    let mut command = Command::new(&compiler.path);
+    command.args([standard_flag(standard).unwrap(), "-fsyntax-only", "-Wall", "-Wextra", "-fdiagnostics-color=never"])
+        .arg("main.cpp").current_dir(directory.path()).env("LC_ALL", "C");
+    let stage = match run_stage(command, "", Duration::from_secs(8), MAX_OUTPUT, &cancel) {
+        Ok(stage) => stage,
+        Err(e) => return Ok(result.finish(Verdict::InfrastructureError, "check", e)),
+    };
+    result.compile_ms = Some(stage.ms);
+    result.compile_stdout = stage.stdout;
+    result.compile_stderr = stage.stderr;
+    result.exit_code = stage.exit.and_then(|x| x.code());
+    if let Some((status, message)) = stage.interrupted {
+        return Ok(result.finish(status, "check", message));
+    }
+    if stage.exit.is_some_and(|x| x.success()) {
+        Ok(result.finish(Verdict::Completed, "check", "Syntax check completed. No program was executed."))
+    } else {
+        Ok(result.finish(Verdict::CompileError, "check", "Syntax check found errors."))
+    }
 }
 
 fn execute_with(
@@ -467,6 +526,27 @@ mod tests {
             cap,
         )
     }
+    #[test]
+    fn syntax_check_does_not_require_main_and_reports_errors() {
+        let token = || Arc::new(AtomicBool::new(false));
+        let valid = syntax_check("int add(int a, int b) { return a+b; }", "C++17", "auto", token()).unwrap();
+        assert_eq!(valid.status, Verdict::Completed);
+        assert!(valid.run_ms.is_none());
+        let bad = syntax_check("int main() { return missing; }", "C++17", "auto", token()).unwrap();
+        assert_eq!(bad.status, Verdict::CompileError);
+        assert!(bad.compile_stderr.contains("main.cpp:"));
+        assert!(bad.run_ms.is_none());
+    }
+    #[test]
+    fn validates_workspace_options() {
+        assert!(validate_options("auto", 5000).is_ok());
+        assert!(validate_options("gcc", 1000).is_ok());
+        assert!(validate_options("clang", 15000).is_ok());
+        assert!(validate_options("custom.exe", 5000).is_err());
+        assert!(validate_options("auto", 999).is_err());
+        assert!(validate_options("auto", 15001).is_err());
+    }
+
     #[test]
     fn runs_stdin_stdout_and_stderr() {
         let r = run("#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b<<'\\n';std::cerr<<\"diagnostic\";}", "3 4\n", RUN_TIMEOUT, MAX_OUTPUT);

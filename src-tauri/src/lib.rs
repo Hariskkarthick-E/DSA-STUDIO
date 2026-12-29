@@ -29,18 +29,38 @@ async fn run_code(
     code: String,
     input: String,
     standard: String,
+    compiler_preference: Option<String>,
+    timeout_ms: Option<u64>,
     runner: tauri::State<'_, Coordinator>,
 ) -> Result<RunResult, String> {
     san_dsa_runner::validate_request(&code, &input, &standard)?;
+    let preference = compiler_preference.unwrap_or_else(|| "auto".into());
+    let timeout = timeout_ms.unwrap_or(5000);
+    san_dsa_runner::validate_options(&preference, timeout)?;
     let lease = runner.begin()?;
     tauri::async_runtime::spawn_blocking(move || {
         let token = lease.cancellation();
-        let output = san_dsa_runner::execute(&code, &input, &standard, token);
+        let output = san_dsa_runner::execute_configured(&code, &input, &standard, &preference, timeout, token);
         drop(lease);
         output
     })
     .await
     .map_err(|e| format!("Execution worker failed: {e}"))?
+}
+
+#[derive(Default)]
+struct AnalysisState(Coordinator);
+
+#[tauri::command]
+async fn check_syntax(code: String, standard: String, compiler_preference: Option<String>,
+    analysis: tauri::State<'_, AnalysisState>) -> Result<RunResult, String> {
+    let preference = compiler_preference.unwrap_or_else(|| "auto".into());
+    let lease = analysis.0.begin()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let result = san_dsa_runner::syntax_check(&code, &standard, &preference, lease.cancellation());
+        drop(lease);
+        result
+    }).await.map_err(|e| format!("Syntax worker failed: {e}"))?
 }
 
 #[tauri::command]
@@ -51,10 +71,12 @@ fn stop_run(runner: tauri::State<'_, Coordinator>) -> bool {
 pub fn run() {
     tauri::Builder::default()
         .manage(Coordinator::default())
-        .invoke_handler(tauri::generate_handler![desktop_status, run_code, stop_run])
+        .manage(AnalysisState::default())
+        .invoke_handler(tauri::generate_handler![desktop_status, run_code, stop_run, check_syntax])
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 window.state::<Coordinator>().stop();
+                window.state::<AnalysisState>().0.stop();
             }
         })
         .run(tauri::generate_context!())

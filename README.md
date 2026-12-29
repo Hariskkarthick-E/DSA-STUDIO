@@ -2,7 +2,7 @@
 
 A Windows-first, local-first C++ DSA practice workspace built around the owner's own implementations, templates and revision workflow.
 
-**Phase 2B is underway.** CodeMirror 6 and personal stdout test cases are integrated. The updated Windows desktop flow still needs runtime validation.
+**Phase 2C, first increment.** CodeMirror 6, personal stdout test cases, compiler-backed syntax diagnostics and workspace preferences are integrated. Windows validation of the new Phase 2C controls is pending.
 
 In Practise typing, use Ctrl+Space for suggestions, Ctrl+F for search and Ctrl+Enter to run. Open My test cases and add a case from Input. Edit its input and expected stdout, then use Run tests. Cases persist in local storage per reference variant. Each case recompiles the same draft using the selected standard. Comparison preserves spaces and blank lines except one final newline, normalizing CRLF. Stop ends the batch. Check my code remains a separate reference comparison. Only run trusted code.
 
@@ -32,7 +32,7 @@ npm test
 npm run desktop:dev
 ```
 
-The Tauri development app opens the existing Command Deck. `npm run build:desktop` stages only the reference catalogue, code, local fonts and frontend into `dist/` with integrity verification. `npm run desktop:build` makes the release executable without an installer (once Windows prerequisites are installed). CLI 2.13.1 is locked in package-lock.json, Rust Tauri dependencies use major 2 and Cargo.lock is pending a successful Cargo resolution. No local profile data or secrets are staged. Native window calls `desktop_status`, `run_code` and `stop_run`. The standalone runner has its own committed Cargo.lock; the desktop lock is resolved by Cargo during native build. The Run toolbar has been moved above Your code, with the existing keyboard shortcut and standards.
+The Tauri development app opens the existing Command Deck. `npm run build:desktop` stages only the reference catalogue, code, local fonts and frontend into `dist/` with integrity verification. `npm run desktop:build` makes the release executable without an installer (once Windows prerequisites are installed). CLI 2.13.1 is locked in package-lock.json, Rust Tauri dependencies use major 2 and Cargo.lock is pending a successful Cargo resolution. No local profile data or secrets are staged. Native window calls `desktop_status`, `run_code`, `stop_run` and `check_syntax`. The standalone runner has its own committed Cargo.lock; the desktop lock is resolved by Cargo during native build. The Run toolbar has been moved above Your code, with the existing keyboard shortcut and standards.
 
 For browser preview without Rust, keep using the HTTP command above. Browser-local drafts/preferences and native WebView-local drafts/preferences reside in separate origins; migration is not implemented.
 
@@ -42,12 +42,19 @@ Check in a fresh PowerShell terminal: `g++ --version` or `clang++ --version`. Th
 
 Select a reference, enter **Practise typing**, type a complete C++ program with main(), choose C++17/20/23 and click Run (Ctrl+Enter). Supply stdin in Input. Output displays compiler diagnostics, stdout/stderr, exit code and compile/run durations. Stop cancels the active job. Successful execution is **Completed**, not Accepted. The compiler may reject a standard it does not support.
 
-Current limits: 256 KiB source, 128 KiB stdin, 256 KiB combined stdout/stderr per stage, 30-second compile timeout and 5-second execution timeout. One job at a time. Trusted, user-owned code only: this is **not a security sandbox**, has no memory or filesystem/network isolation, and Windows job assignment has a short post-spawn race. No code is executed on import or selection.
+Current limits: 256 KiB source, 128 KiB stdin, 256 KiB combined stdout/stderr per stage, 30-second compile timeout and configurable 1–15-second execution timeout (default 5 seconds). One execution job at a time, plus at most one separate syntax-check job. Trusted, user-owned code only: this is **not a security sandbox**, has no memory or filesystem/network isolation, and Windows job assignment has a short post-spawn race. No code is executed on import or selection.
 
 Run tests: `npm test` (UI/data packaging) and `npm run test:runner` (requires Rust and g++ or clang++). For a first Windows smoke check, type a program that reads two integers and prints their sum, enter `3 4`, and Run. Expected stdout is `7`. Then try a small malformed program and a simple nonterminating loop to verify diagnostics, Stop and timeout. No personal reference file is modified.
+
+## Workspace settings and syntax checking
+
+In Practise typing, **Check syntax** invokes the selected local GCC or Clang compiler with `-fsyntax-only`. It does not link or execute the draft, and allows snippets without a main function. Compiler warnings and errors appear in the diagnostics panel and on the relevant editor lines; errors in included headers may appear only in the panel. Enable **Check syntax while typing** to check after a 1.2-second pause. Checks have an eight-second time limit and the same bounded output as the runner. Live diagnostics default to off so recall practice remains distraction-free. This is compiler-based diagnostics, not a clangd language server.
+
+**Workspace settings** remember the compiler preference (Auto, GCC or Clang), C++ standard, execution limit, font size, line spacing and reference/editor split on this device. Focus editor expands the typing panel, with output visible there too; exit via its button or Escape. Compiler selection applies to syntax checks, single runs and test cases. An unavailable selected compiler produces an explicit diagnostic; it is never silently replaced. Browser preview supports editor preferences but not compiler checks. Semantic clangd completion, signature help and formatting remain future work.
 
 ## Proposed desktop stack
 
 Tauri 2 / Rust, Svelte 5 / TypeScript / Vite, CodeMirror 6, SQLite, GCC or Clang (C++17 default; C++20/23 when supported), clangd, SVG/Canvas. Optional account features can be considered later; they are not required for the code reference page.
 
 Read [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [SECURITY.md](SECURITY.md), [PERFORMANCE.md](PERFORMANCE.md) and [TESTING.md](TESTING.md).
+

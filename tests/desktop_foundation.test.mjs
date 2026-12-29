@@ -23,7 +23,7 @@ test('desktop config registers the execution bridge with explicit engine readine
  assert.equal(config.build.frontendDist,'../dist');
  assert.equal(config.app.security.capabilities[0],'main');
  assert.match(rust,/engine_ready: true/);
- assert.match(rust,/generate_handler!\[desktop_status, run_code, stop_run\]/);
+ assert.match(rust,/generate_handler!\[desktop_status, run_code, stop_run, check_syntax\]/);
  assert.match(app,/invoke\('desktop_status'\)/);
  assert.match(app,/if\(!nativeApi\|\|!nativeStatus\?\.engineReady\)/);
 });
