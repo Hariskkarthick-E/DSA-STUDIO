@@ -1,5 +1,14 @@
 # Testing strategy
 
+## Desktop foundation milestone
+
+- `npm ci` uses the pinned Tauri CLI 2.13.1 lockfile. The CLI was installed and its version verified in the available Linux environment.
+- `npm test`: 6 tests passed, including 3 previous catalogue checks and 3 desktop foundation checks (toolbar placement, configuration/handshake source contract, asset staging and all 91 SHA-256 hashes).
+- `npm run build:desktop`: passed; packaged 88 entries and 91 sources, no repository metadata or private profile data. JavaScript syntax checks passed.
+- Tauri configuration was validated against the installed CLI 2.13.1 JSON schema.
+- Actual `tauri build --no-bundle` stopped at Cargo metadata because Cargo is missing. `tauri info` reported missing Rust/Cargo and Linux WebKitGTK 4.1/rsvg2. Therefore the native executable, Rust unit test, webview startup and IPC roundtrip have not been validated. Windows user should run `npm run desktop:dev`, verify the native Command Deck, the toolbar and browser-vs-native output. No real compiler/judge is available yet.
+- Browser rendering remains unverified; the tests are source, data, packaging and HTTP smoke checks rather than end-to-end UI interaction tests.
+
 ## Command Deck and Code Reference milestone
 
 - Source collection: 88 entries, 91 non-empty fenced blocks (89 classified C++, 2 text). One empty placeholder excluded. The original code block bytes were preserved; titles/topics/types were retained but external source links and raw exports were not included.

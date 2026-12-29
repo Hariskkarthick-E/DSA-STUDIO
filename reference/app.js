@@ -10,6 +10,11 @@ catch(error) {
   panel.append(title,message);m.append(panel);throw error;
 }
 let done={};try{done=JSON.parse(localStorage.getItem('done'))||{}}catch(e){}
+// Native desktop handshake. Browser mode remains fully usable for reading and typing.
+const nativeApi=window.__TAURI__?.core;
+let nativeStatus=null;
+if(nativeApi){try{nativeStatus=await nativeApi.invoke('desktop_status')}catch(error){console.warn('Desktop status unavailable',error)}}
+const nativeMessage=()=>nativeStatus?.engineReady?'Run your code to see output here.':nativeStatus?'Native desktop connected. C++ execution engine is not connected yet.':'The C++ engine is not connected in browser preview.';
 const T=[...new Set(E.map(e=>e.topic))].map(n=>({n,l:E.filter(e=>e.topic===n)}));
 const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const count=l=>l.filter(e=>done[e.id]).length;
@@ -59,7 +64,7 @@ function practise(x){
  if(x.id==='clr'){if(x.textContent!=='Click again to clear'){x.textContent='Click again to clear';return}try{localStorage.removeItem(draftKey())}catch(e){}}
  let v='';try{v=localStorage.getItem(draftKey())||''}catch(e){}
  m.firstElementChild.classList.add('wide');
- m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div><h2>Your code</h2><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0"><button id="run" aria-pressed="true">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">Run your code to see output here.</pre></div></div><div id="res" aria-live="polite"></div>`;
+ m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span></div><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><div id="res" aria-live="polite"></div>`;
  const t=$('ta'),p=$('mir');let esc=false;
  const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.value=v;paint();
@@ -70,7 +75,7 @@ function practise(x){
 async function run(){
  const $=i=>document.getElementById(i),out=$('out'),go=$('run'),stop=$('stop'),api=window.__TAURI__?.core;
  if(go.disabled)return;
- if(!api){out.textContent='The native C++ engine is not connected yet. Nothing was compiled or run.';return}
+ if(!api||!nativeStatus?.engineReady){out.textContent=nativeMessage()+' Nothing was compiled or run.';return}
  go.disabled=true;stop.disabled=false;out.textContent='Compiling…';
  try{out.textContent=await api.invoke('run_code',{code:$('ta').value,input:$('in').value,standard:$('std').value})}catch(e){out.textContent=String(e)}
  go.disabled=false;stop.disabled=true;

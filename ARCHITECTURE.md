@@ -22,18 +22,20 @@ src-tauri/
   migrations/             local schema evolution
 content/reference/        repository-backed reference catalogue and original code
 reference/                Command Deck dashboard, reference and typing practice (implemented)
+scripts/build-desktop.mjs  allowlisted, hash-verified desktop asset staging (implemented)
+src-tauri/                Tauri window, capability, read-only handshake (foundation)
 content/problems/         approved public judge fixtures (future)
 tests/                    synthetic fixtures, integration/e2e checks
 scripts/                  setup and import tooling (no private files)
 ```
 
-The repository-backed reference collection and standalone reference page are implemented; the desktop directories are planned. Svelte owns view state; Rust owns filesystem, compiler/process, persistence and network boundaries. UI goes through typed invoke commands and execution events, not direct shell or DB access. Run jobs outside UI thread; one bounded job queue per active profile initially. Events carry job ID and sequence to ignore stale results.
+The repository-backed reference collection, Command Deck and initial native Tauri shell source are implemented. Other desktop modules are planned. The first native shell directly hosts the owner's known HTML/CSS/JS to avoid changing the approved design; Svelte/TypeScript migration remains a later incremental step. Svelte owns view state; Rust owns filesystem, compiler/process, persistence and network boundaries. UI goes through typed invoke commands and execution events, not direct shell or DB access. Run jobs outside UI thread; one bounded job queue per active profile initially. Events carry job ID and sequence to ignore stale results.
 
 ## Content and practice model
 
 The repository is the source of truth for the public reference collection. No Notion service, integration, account, import wizard or source links are needed. Each entry has a readable stable slug, title, topic, kind (problem/template/note), and ordered code blocks (path, language, SHA-256). Original code bytes live in separate source files; do not overwrite them when adding corrections or practice variants. Missing statements/tests stay missing; fragments and templates are not automatically judgeable.
 
-The Command Deck fetches the repository catalogue and source files over local HTTP with bounded parallelism so title/topic/code search works immediately after loading. The original HTML layout, dashboard, rotation, revision tracking, syntax colours, copy, selected variants and typing practice are integrated; source text is escaped before syntax-coloured rendering. Browser localStorage retains revision flags, theme preferences and per-variant drafts. Native engine is not available yet: `run_code` and `stop_run` are existing Tauri adapter hooks, not implemented commands. Text comparison is only recall feedback, not judging. Later port to Svelte and bundle the catalogue/files as read-only desktop resources for offline reference.
+The Command Deck fetches the repository catalogue and source files over local HTTP with bounded parallelism so title/topic/code search works immediately after loading. The original HTML layout, dashboard, rotation, revision tracking, syntax colours, copy, selected variants and typing practice are integrated; source text is escaped before syntax-coloured rendering. Browser localStorage retains revision flags, theme preferences and per-variant drafts. Native engine is not available yet: `desktop_status` is registered and reports engineReady=false; `run_code` and `stop_run` are future Tauri adapter hooks. The frontend only invokes run_code after the native status says the engine is ready. Text comparison is only recall feedback, not judging. Later port to Svelte and bundle the catalogue/files as read-only desktop resources for offline reference.
 
 Practice flow: select own topic/entry → choose blank recall, starter, original-reference view, or resume own draft → edit full program or function → run custom input → inspect results against approved tests → save attempt → revision notebook. Do not force a Solution class or another platform's signatures. Original reference is reveal-on-demand. Independent educational visualisers do not depend on arbitrary source parsing.
 
