@@ -76,7 +76,7 @@ function wheel(){
 function browse(l,name,pick){
  disposeEditor();
  const next=pick||l[0];if(next!==cur)variant=0;list=l;label=name;cur=next;
- m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2>${name==='All problems'?'<button id="judge-list">Judge ready · '+profiles.size+'</button>':''}<div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
+ m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2>${name==='All problems'?'<button id="judge-list">Judge ready · '+profiles.size+'</button>':''}<div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${name==='Judge ready'?(profiles.get(e.id)?.program?'Program':'Method')+' ':''}${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
  <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button></p>${versions()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
  if(pick&&innerWidth<=900)m.firstElementChild.lastElementChild.scrollIntoView();
 }

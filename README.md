@@ -66,12 +66,16 @@ Tauri 2 / Rust, Svelte 5 / TypeScript / Vite, CodeMirror 6, SQLite, GCC or Clang
 Read [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [SECURITY.md](SECURITY.md), [PERFORMANCE.md](PERFORMANCE.md) and [TESTING.md](TESTING.md).
 
 
-## Phase 3A · Personal method judge
+## Phase 3B · Personal judge
 
-In the desktop app choose **All problems → Judge ready**, select an entry, then **Practise typing**. Type your function or class using the saved signature, including any helpers it calls. Leave out main(). Expand the method name above the editor for input examples. **Judge method** wraps a temporary copy of the draft and runs the displayed cases through the existing local compiler. **Run** still expects a standalone program.
+In the desktop app open **All problems → Judge ready**, select an entry and choose **Practise typing**. There are 34 supported entries with 119 built-in cases. Expand the case panel above the editor to see each input and expected output. Quoted examples show trailing spaces and escaped line breaks.
 
-The first 15 entries cover prefix sums, daily temperatures, quick sort, prime counting, primality, GCD, factorial, combinations, modular power, memoized stairs, Tribonacci, house robbery, edit distance, LIS and equal partition. The 55 built-in examples have independent expected results. Accepted means every selected case passed. A stored implementation can fail, as the original Tribonacci loop does for 3 and 5. No reference is edited or executed automatically by the app.
+- **Judge method** covers 23 entries. Type the saved function or class and helpers without the demo main or local project headers. A temporary wrapper supplies input and prints the result. Diagnostics identify draft.cpp and judge.cpp separately. For Rat in a Maze select version 1.
+- **Judge program** covers 11 entries. Type the complete program including main and headers. The judge sends the draft unchanged to the compiler. Some original programs use bits/stdc++.h and require a compatible toolchain.
+- **Run** continues to execute standalone programs with your input.
 
-For extra cases, add input and expected output under **My test cases**, then select **Include My test cases** in the method panel. Use valid inputs for your method and space-separated vector output. Each case recompiles. Stop ends the batch. Diagnostics use draft.cpp for your lines and judge.cpp for the wrapper. Use only trusted drafts.
+Phase 3B adds selection, insertion and merge sort, obstacle grids, subsets with and without duplicates, permutations, maze paths, and full programs for prefix sums, deque windows, palindrome checks, numbers and strings. The backtracking wrappers sort result rows or paths before comparison. Duplicate rows remain visible. Use the displayed order for custom expected outputs.
 
-To exercise the stored sources with g++ in PowerShell, run `$env:TEST_JUDGE = "1"` then `npm test`. The integration test checks both successful outputs and the two known Tribonacci discrepancies.
+Add extra cases under **My test cases**, then select **Include My test cases** in the judge panel. Spaces matter. The comparison normalizes Windows line endings and ignores one final newline. Each case recompiles. Stop ends the batch. Accepted means all selected cases passed. Use only trusted drafts.
+
+To exercise the stored sources with g++ in PowerShell, run `$env:TEST_JUDGE = "1"` then `npm test`. The test omits demo mains and local sort headers from temporary method copies. It checks three known mismatches. Tribonacci returns 3 and 17 for inputs 3 and 5 instead of 2 and 7. Decimal-to-binary prints nothing for zero. The app leaves the original references untouched.
