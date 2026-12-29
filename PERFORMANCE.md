@@ -9,3 +9,5 @@ Measure on the target Windows machine: cold and warm startup to interactive shel
 Actual Phase 0 observations: Linux x86-64 development environment; Node 24.24.0, npm 11.21.3, GCC 14.2.0; rustc, cargo, clang++, clangd and WebKitGTK/GTK pkg-config entries absent. Standalone C++17, C++20 and C++23 GCC compilation and stdin/stdout smoke checks passed. This is not an app benchmark, Windows validation, or verification of dependency compatibility. Desktop build will need a suitable Windows or supported Linux environment.
 
 Desktop foundation: CLI 2.13.1 installed, all six Node tests passed and offline asset staging succeeded. No native startup or memory benchmark: the current developer environment lacks Rust, Cargo and WebKitGTK. Benchmark on the target Windows machine after native startup is validated.
+
+Phase 2A: execution is off the UI thread, single active job, compile timeout 30 s, runtime timeout 5 s, capped 256 KiB combined output per stage. Stage wall-clock elapsed time is returned, not peak memory or asymptotic complexity. Ten synthetic Rust/GCC tests passed on Linux; Windows runner code type checked; no Windows runtime benchmark claimed.

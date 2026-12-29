@@ -1,4 +1,5 @@
 import {loadCatalogue} from './catalogue.js';
+import {formatRunResult} from './runner-ui.js';
 const m=document.getElementById('m'),q=document.getElementById('q');
 let E;
 try { E=await loadCatalogue(new URL('../content/reference/',import.meta.url)); }
@@ -14,7 +15,22 @@ let done={};try{done=JSON.parse(localStorage.getItem('done'))||{}}catch(e){}
 const nativeApi=window.__TAURI__?.core;
 let nativeStatus=null;
 if(nativeApi){try{nativeStatus=await nativeApi.invoke('desktop_status')}catch(error){console.warn('Desktop status unavailable',error)}}
-const nativeMessage=()=>nativeStatus?.engineReady?'Run your code to see output here.':nativeStatus?'Native desktop connected. C++ execution engine is not connected yet.':'The C++ engine is not connected in browser preview.';
+const nativeMessage=()=>nativeStatus?.engineReady
+ ? nativeStatus.compilerAvailable
+  ? 'Compiler found: '+nativeStatus.compiler+'. Run your own trusted C++ code here. Execution is not sandboxed.'
+  : 'Install g++ or clang++, add its bin folder to PATH, and restart SAN DSA Studio. Click Run to recheck.'
+ : nativeApi?'Native bridge unavailable. Restart the desktop application.':'Native execution is available in the desktop app only.';
+let activeRun=null;
+const runReports=new Map();
+function renderRunState(){
+ const go=document.getElementById('run'),stop=document.getElementById('stop'),out=document.getElementById('out');
+ if(!go||!stop||!out||!cur)return;
+ go.disabled=!!activeRun; stop.disabled=!activeRun||activeRun.stopping;
+ const key=draftKey();
+ out.textContent=activeRun
+  ? activeRun.stopping?'Stopping compilation or execution…':activeRun.key===key?'Compiling and running…':'Another practice run is active. Stop it before starting a new run.'
+  : runReports.get(key)||nativeMessage();
+}
 const T=[...new Set(E.map(e=>e.topic))].map(n=>({n,l:E.filter(e=>e.topic===n)}));
 const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const count=l=>l.filter(e=>done[e.id]).length;
@@ -60,25 +76,43 @@ function practise(x){
  if(x.id==='peek'){const r=$('ref');r.hidden=!r.hidden;x.textContent=r.hidden?'Show reference':'Hide reference';return}
  if(x.id==='cmp')return compare($('ta').value);
  if(x.id==='run')return run();
- if(x.id==='stop'){window.__TAURI__?.core.invoke('stop_run').catch(e=>{$('out').textContent=String(e)});return}
+ if(x.id==='stop')return stopCurrentRun();
  if(x.id==='clr'){if(x.textContent!=='Click again to clear'){x.textContent='Click again to clear';return}try{localStorage.removeItem(draftKey())}catch(e){}}
  let v='';try{v=localStorage.getItem(draftKey())||''}catch(e){}
  m.firstElementChild.classList.add('wide');
  m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span></div><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><div id="res" aria-live="polite"></div>`;
  const t=$('ta'),p=$('mir');let esc=false;
  const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
- t.value=v;paint();
+ t.value=v;paint();renderRunState();
  t.oninput=()=>{paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
  t.onscroll=()=>{p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return run()}if(e.key==='Escape'){esc=true;return}if((e.key==='Tab'&&!esc&&!e.shiftKey)||e.key==='Enter'){e.preventDefault();let s='    ';if(e.key==='Enter'){const l=t.value.slice(0,t.selectionStart).split('\n').pop();s='\n'+l.match(/^\s*/)[0]+(l.trim().endsWith('{')?'    ':'')}t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.oninput()}esc=false};
 }
 async function run(){
- const $=i=>document.getElementById(i),out=$('out'),go=$('run'),stop=$('stop'),api=window.__TAURI__?.core;
- if(go.disabled)return;
- if(!api||!nativeStatus?.engineReady){out.textContent=nativeMessage()+' Nothing was compiled or run.';return}
- go.disabled=true;stop.disabled=false;out.textContent='Compiling…';
- try{out.textContent=await api.invoke('run_code',{code:$('ta').value,input:$('in').value,standard:$('std').value})}catch(e){out.textContent=String(e)}
- go.disabled=false;stop.disabled=true;
+ const $=i=>document.getElementById(i);
+ const out=$('out'),go=$('run');
+ if(!out||!go||activeRun)return;
+ if(!nativeApi||!nativeStatus?.engineReady){out.textContent=nativeMessage()+' Nothing was compiled or run.';return}
+ const code=$('ta').value,input=$('in').value,standard=$('std').value,key=draftKey();
+ if(!code.trim()){out.textContent='Type some C++ code first.';return}
+ activeRun={key,stopping:false};
+ renderRunState();
+ try{
+  const result=await nativeApi.invoke('run_code',{code,input,standard});
+  runReports.set(key,formatRunResult(result));
+ }catch(error){runReports.set(key,'Runner error: '+String(error))}
+ finally{activeRun=null;renderRunState()}
+}
+async function stopCurrentRun(){
+ if(!activeRun||activeRun.stopping||!nativeApi)return;
+ const job=activeRun;
+ job.stopping=true;renderRunState();
+ try{
+  const requested=await nativeApi.invoke('stop_run');
+  if(!requested&&activeRun===job){job.stopping=false;renderRunState()}
+ }catch(error){
+  if(activeRun===job){job.stopping=false;renderRunState();const out=document.getElementById('out');if(out)out.textContent='Stop request failed: '+String(error)}
+ }
 }
 function compare(v){
  const lines=s=>s.split('\n').filter(l=>l.trim()),key=l=>l.replace(/\s+/g,''),a=lines(ref()),b=lines(v);

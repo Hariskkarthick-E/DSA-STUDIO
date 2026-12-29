@@ -6,8 +6,9 @@ Owner direction: skip Notion integration and import/security workflows for the s
 |---|---|---|
 | 0 | Architecture, design, environment checks | Complete |
 | 1A | Repository-backed original code catalogue and owner's Command Deck redesign (dashboard, reference and typing practice) | Implemented |
-| 1B | Tauri desktop shell hosting current Command Deck, asset staging, IPC handshake; validate native Windows startup, then incremental Svelte migration | Foundation implemented; Windows validation pending |
-| 2 | CodeMirror, compiler setup, process limits, stdin/stdout and function harnesses, judging, clangd | Next after native validation |
+| 1B | Tauri desktop shell hosting current Command Deck, asset staging, IPC handshake; validate native Windows startup, then incremental Svelte migration | Foundation implemented; owner confirmed working |
+| 2A | Native compiler discovery and local program execution, Run/Stop, timeout, stderr/stdout/input, process-tree management | Implemented; standalone Linux tests and Windows type check pass, desktop runtime validation pending |
+| 2B | CodeMirror, configurable toolchain, structured function/DSA harnesses, judging, clangd | Next after Phase 2A review |
 | 3 | Optional approved shared problem catalogue and offline cache | Pending owner review |
 | 4 | Optional accounts and private progress sync | Pending owner review |
 | 5 | Connect all screens, deterministic visualisers, notebook, analytics, shortcuts | Planned |

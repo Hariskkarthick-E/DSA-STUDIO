@@ -2,7 +2,7 @@
 
 A Windows-first, local-first C++ DSA practice workspace built around the owner's own implementations, templates and revision workflow.
 
-**Current milestone: Command Deck + Tauri desktop foundation.** The native shell source, asset staging, pinned CLI and desktop handshake are implemented; Windows startup/build validation remains pending. Native judging/execution is not implemented.
+**Current milestone: native C++ execution engine (Phase 2A).** The owner confirmed the desktop foundation runs on Windows. Real compile/run/stop is implemented and the standalone Rust runner is tested on Linux and type-checked for Windows MSVC; full updated Windows desktop execution is pending owner validation. Automatic judging remains future work.
 
 ## Open SAN DSA Command Deck
 
@@ -14,7 +14,7 @@ Clone this repository, then from its root run:
 python -m http.server 8000
 ```
 
-Open http://localhost:8000/ (or http://localhost:8000/reference/) in your browser. The owner's Command Deck includes the rotating topic dashboard, progress and complexity panel, search by title/topic/code, selected reference variants, typing practice with local drafts and line comparison, revision tracking, copy, random recall and app/editor theme controls. The reference catalogue is fetched from committed source files; the UI and Latin font subsets are served locally without an external CDN. Use an HTTP server rather than opening HTML as a file. Browser-local progress, drafts and themes are stored on the current origin. Run/Stop are integration hooks for the future Tauri native execution engine; no native C++ execution is currently available, and text comparison is not judging. The reference files are intentionally public at the owner's direction; never put secrets or account-specific progress into this collection. Code is displayed unchanged, not guaranteed to compile as a standalone program.
+Open http://localhost:8000/ (or http://localhost:8000/reference/) in your browser. The owner's Command Deck includes the rotating topic dashboard, progress and complexity panel, search by title/topic/code, selected reference variants, typing practice with local drafts and line comparison, revision tracking, copy, random recall and app/editor theme controls. The reference catalogue is fetched from committed source files; the UI and Latin font subsets are served locally without an external CDN. Use an HTTP server rather than opening HTML as a file. Browser-local progress, drafts and themes are stored on the current origin. Run/Stop use the native engine in the desktop app; browser preview still cannot execute C++. Text comparison is recall feedback, not judging. The reference files are intentionally public at the owner's direction; never put secrets or account-specific progress into this collection. Code is displayed unchanged, not guaranteed to compile as a standalone program.
 
 ## Run the desktop foundation on Windows
 
@@ -27,9 +27,19 @@ npm test
 npm run desktop:dev
 ```
 
-The Tauri development app opens the existing Command Deck. `npm run build:desktop` stages only the reference catalogue, code, local fonts and frontend into `dist/` with integrity verification. `npm run desktop:build` makes the release executable without an installer (once Windows prerequisites are installed). CLI 2.13.1 is locked in package-lock.json, Rust Tauri dependencies use major 2 and Cargo.lock is pending a successful Cargo resolution. No local profile data or secrets are staged. Native window calls the read-only `desktop_status` handshake; the runner is intentionally unavailable until Phase 2. The Run toolbar has been moved above Your code, with the existing keyboard shortcut and standards.
+The Tauri development app opens the existing Command Deck. `npm run build:desktop` stages only the reference catalogue, code, local fonts and frontend into `dist/` with integrity verification. `npm run desktop:build` makes the release executable without an installer (once Windows prerequisites are installed). CLI 2.13.1 is locked in package-lock.json, Rust Tauri dependencies use major 2 and Cargo.lock is pending a successful Cargo resolution. No local profile data or secrets are staged. Native window calls `desktop_status`, `run_code` and `stop_run`. The standalone runner has its own committed Cargo.lock; the desktop lock is resolved by Cargo during native build. The Run toolbar has been moved above Your code, with the existing keyboard shortcut and standards.
 
 For browser preview without Rust, keep using the HTTP command above. Browser-local drafts/preferences and native WebView-local drafts/preferences reside in separate origins; migration is not implemented.
+
+## Run your own C++ programs
+
+Check in a fresh PowerShell terminal: `g++ --version` or `clang++ --version`. The runner discovers these compiler executables in absolute PATH directories. If unavailable, install the [MSYS2 UCRT64 GCC package](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-gcc?repo=ucrt64) using `pacman -S mingw-w64-ucrt-x86_64-gcc` in the MSYS2 UCRT64 terminal, and add the installed UCRT64 bin directory (default `C:\msys64\ucrt64\bin`) to Windows PATH; reopen PowerShell and restart the desktop app.
+
+Select a reference, enter **Practise typing**, type a complete C++ program with main(), choose C++17/20/23 and click Run (Ctrl+Enter). Supply stdin in Input. Output displays compiler diagnostics, stdout/stderr, exit code and compile/run durations. Stop cancels the active job. Successful execution is **Completed**, not Accepted. The compiler may reject a standard it does not support.
+
+Current limits: 256 KiB source, 128 KiB stdin, 256 KiB combined stdout/stderr per stage, 30-second compile timeout and 5-second execution timeout. One job at a time. Trusted, user-owned code only: this is **not a security sandbox**, has no memory or filesystem/network isolation, and Windows job assignment has a short post-spawn race. No code is executed on import or selection.
+
+Run tests: `npm test` (UI/data packaging) and `npm run test:runner` (requires Rust and g++ or clang++). For a first Windows smoke check, type a program that reads two integers and prints their sum, enter `3 4`, and Run. Expected stdout is `7`. Then try a small malformed program and a simple nonterminating loop to verify diagnostics, Stop and timeout. No personal reference file is modified.
 
 ## Proposed desktop stack
 

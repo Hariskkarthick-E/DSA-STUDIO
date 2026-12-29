@@ -1,12 +1,24 @@
 # Testing strategy
 
+## Native execution engine (Phase 2A)
+
+- Temporary Rust stable 1.101.0 installed in Linux; GCC 14.2.0 used for synthetic tests only.
+- `npm test`: 8 passed: catalogue integrity, path rejection, missing source, toolbar position, IPC source contract, desktop asset staging, format results and distinguish statuses.
+- `npm run test:runner`: 10 passed, real native Rust + GCC tests: C++17/20/23, stdout/stderr/stdin, compile error, runtime error, timeout, output cap, active process cancellation, Unix descendant pipes cleanup, single-job coordination and input validation.
+- `cargo check --manifest-path src-tauri/runner/Cargo.toml --locked --target x86_64-pc-windows-msvc --tests`: passed. Windows Job Object source type-checks; Windows runtime is not tested in Linux.
+- Full desktop Windows-target Cargo check reached Tauri application build script but failed on unavailable Windows resource compiler llvm-rc; end-to-end desktop IPC and Windows job behavior still require the owner laptop. Owner confirmed earlier desktop foundation runs. Run `npm run desktop:dev` then sum input/output, syntax error and Stop/timeout smoke checks. No browser visual test claim.
+- The content manifest and all 91 reference files remain unchanged.
+- Execution status Completed means exit success only. No automatic judge, memory quota or function adapter yet.
+
+# Testing strategy
+
 ## Desktop foundation milestone
 
 - `npm ci` uses the pinned Tauri CLI 2.13.1 lockfile. The CLI was installed and its version verified in the available Linux environment.
 - `npm test`: 6 tests passed, including 3 previous catalogue checks and 3 desktop foundation checks (toolbar placement, configuration/handshake source contract, asset staging and all 91 SHA-256 hashes).
 - `npm run build:desktop`: passed; packaged 88 entries and 91 sources, no repository metadata or private profile data. JavaScript syntax checks passed.
 - Tauri configuration was validated against the installed CLI 2.13.1 JSON schema.
-- Actual `tauri build --no-bundle` stopped at Cargo metadata because Cargo is missing. `tauri info` reported missing Rust/Cargo and Linux WebKitGTK 4.1/rsvg2. Therefore the native executable, Rust unit test, webview startup and IPC roundtrip have not been validated. Windows user should run `npm run desktop:dev`, verify the native Command Deck, the toolbar and browser-vs-native output. No real compiler/judge is available yet.
+- Actual `tauri build --no-bundle` stopped at Cargo metadata because Cargo is missing. `tauri info` reported missing Rust/Cargo and Linux WebKitGTK 4.1/rsvg2. Therefore the native executable, Rust unit test, webview startup and IPC roundtrip have not been validated. Windows user should run `npm run desktop:dev`, verify the native Command Deck, the toolbar and browser-vs-native output. At that prior foundation stage there was no runner.
 - Browser rendering remains unverified; the tests are source, data, packaging and HTTP smoke checks rather than end-to-end UI interaction tests.
 
 ## Command Deck and Code Reference milestone

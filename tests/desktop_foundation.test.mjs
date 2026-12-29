@@ -15,16 +15,17 @@ test('Run toolbar belongs inside the typing panel before the editor',async()=>{
  }
  assert.equal((app.match(/id="run"/g)||[]).length,1);
 });
-test('desktop config matches the documented native handshake and never claims a running engine',async()=>{
+test('desktop config registers the execution bridge with explicit engine readiness',async()=>{
  const config=JSON.parse(await text('src-tauri/tauri.conf.json'));
  const app=await text('reference/app.js'), rust=await text('src-tauri/src/lib.rs');
  assert.equal(config.app.withGlobalTauri,true);
  assert.equal(config.app.windows[0].url,'reference/index.html');
  assert.equal(config.build.frontendDist,'../dist');
  assert.equal(config.app.security.capabilities[0],'main');
- assert.match(rust,/engine_ready: false/);
+ assert.match(rust,/engine_ready: true/);
+ assert.match(rust,/generate_handler!\[desktop_status, run_code, stop_run\]/);
  assert.match(app,/invoke\('desktop_status'\)/);
- assert.match(app,/if\(!api\|\|!nativeStatus\?\.engineReady\)/);
+ assert.match(app,/if\(!nativeApi\|\|!nativeStatus\?\.engineReady\)/);
 });
 test('desktop build stages only expected assets and all exact reference sources',async()=>{
  execFileSync(process.execPath,[fileURLToPath(new URL('scripts/build-desktop.mjs',root))],{cwd:fileURLToPath(root)});
@@ -37,4 +38,5 @@ test('desktop build stages only expected assets and all exact reference sources'
   assert.equal(createHash('sha256').update(raw).digest('hex'),block.sha256);
  }
  assert.ok((await text('dist/reference/app.js')).includes('run-toolbar'));
+ assert.ok((await text('dist/reference/runner-ui.js')).includes('formatRunResult'));
 });
