@@ -65,3 +65,13 @@ Tauri 2 / Rust, Svelte 5 / TypeScript / Vite, CodeMirror 6, SQLite, GCC or Clang
 
 Read [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [SECURITY.md](SECURITY.md), [PERFORMANCE.md](PERFORMANCE.md) and [TESTING.md](TESTING.md).
 
+
+## Phase 3A · Personal method judge
+
+In the desktop app choose **All problems → Judge ready**, select an entry, then **Practise typing**. Type your function or class using the saved signature, including any helpers it calls. Leave out main(). Expand the method name above the editor for input examples. **Judge method** wraps a temporary copy of the draft and runs the displayed cases through the existing local compiler. **Run** still expects a standalone program.
+
+The first 15 entries cover prefix sums, daily temperatures, quick sort, prime counting, primality, GCD, factorial, combinations, modular power, memoized stairs, Tribonacci, house robbery, edit distance, LIS and equal partition. The 55 built-in examples have independent expected results. Accepted means every selected case passed. A stored implementation can fail, as the original Tribonacci loop does for 3 and 5. No reference is edited or executed automatically by the app.
+
+For extra cases, add input and expected output under **My test cases**, then select **Include My test cases** in the method panel. Use valid inputs for your method and space-separated vector output. Each case recompiles. Stop ends the batch. Diagnostics use draft.cpp for your lines and judge.cpp for the wrapper. Use only trusted drafts.
+
+To exercise the stored sources with g++ in PowerShell, run `$env:TEST_JUDGE = "1"` then `npm test`. The integration test checks both successful outputs and the two known Tribonacci discrepancies.

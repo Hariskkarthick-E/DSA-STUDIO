@@ -51,4 +51,5 @@ export function mountCases(panel,key,start){
   };
   panel.querySelector('.test-all').onclick=()=>start(items.map(x=>({...x})));
   draw();
+  return ()=>items.map(item=>({...item}));
 }

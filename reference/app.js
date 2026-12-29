@@ -1,3 +1,4 @@
+import {profiles,wrapDraft,judgeSummary,mountJudge} from './judge.js';
 import {mountCases,checkCases} from './cases.js';
 import {mountWorkspace, readPreferences} from './workspace.js';
 let editor,workspace,applyDiagnostics,pendingDiagnostics=[];
@@ -31,6 +32,8 @@ function renderRunState(){
  if(!go||!stop||!out||!cur)return;
  const fieldset=document.querySelector('.cases fieldset');
  if(fieldset)fieldset.disabled=!!activeRun;
+ const judge=document.getElementById('judge');
+ if(judge)judge.disabled=!!activeRun;
  go.disabled=!!activeRun; stop.disabled=!activeRun||activeRun.stopping;
  const key=draftKey();
  out.textContent=activeRun
@@ -73,7 +76,7 @@ function wheel(){
 function browse(l,name,pick){
  disposeEditor();
  const next=pick||l[0];if(next!==cur)variant=0;list=l;label=name;cur=next;
- m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2><div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
+ m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2>${name==='All problems'?'<button id="judge-list">Judge ready · '+profiles.size+'</button>':''}<div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
  <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button></p>${versions()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
  if(pick&&innerWidth<=900)m.firstElementChild.lastElementChild.scrollIntoView();
 }
@@ -93,8 +96,10 @@ function practise(x){
  const t=$('ta'),p=$('mir');let esc=false;
  const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.value=v;paint();renderRunState();
- t.oninput=()=>{if(!t.hidden)paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
- mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items));
+ t.oninput=()=>{if(runReports.delete(draftKey()))renderRunState();if(!t.hidden)paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
+ const getCustom=mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items));
+ if(!variant)mountJudge(profiles.get(cur.id),run,getCustom);
+ renderRunState();
  workspace=mountWorkspace({root:m.firstElementChild.lastElementChild,field:t,standard:$('std'),nativeApi,ready:!!nativeStatus?.engineReady,showDiagnostics:rows=>{pendingDiagnostics=rows;applyDiagnostics?.(rows)}});
  import('./editor.bundle.js').then(({enhance,markDiagnostics})=>{
    if(t.isConnected){editor=enhance(t,run,nativeStatus?.clangdAvailable?nativeApi:null);applyDiagnostics=rows=>queueMicrotask(()=>{if(t.isConnected&&rows===pendingDiagnostics)markDiagnostics(editor,rows)});applyDiagnostics(pendingDiagnostics)}
@@ -102,14 +107,15 @@ function practise(x){
  t.onscroll=()=>{p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return run()}if(e.key==='Escape'){esc=true;return}if((e.key==='Tab'&&!esc&&!e.shiftKey)||e.key==='Enter'){e.preventDefault();let s='    ';if(e.key==='Enter'){const l=t.value.slice(0,t.selectionStart).split('\n').pop();s='\n'+l.match(/^\s*/)[0]+(l.trim().endsWith('{')?'    ':'')}t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.oninput()}esc=false};
 }
-async function run(cases){
+async function run(cases,profile){
  const $=i=>document.getElementById(i);
  const out=$('out'),go=$('run');
  if(!out||!go||activeRun)return;
  if(!nativeApi||!nativeStatus?.engineReady){out.textContent=nativeMessage()+' Nothing was compiled or run.';return}
- const code=$('ta').value,input=$('in').value,standard=$('std').value,key=draftKey();
+ const draft=$('ta').value,input=$('in').value,standard=$('std').value,key=draftKey();
  const prefs=workspace?.preferences||readPreferences();
- if(!code.trim()){out.textContent='Type some C++ code first.';return}
+ if(!draft.trim()){out.textContent='Type some C++ code first.';return}
+ const code=profile?wrapDraft(profile,draft):draft;
  activeRun={key,stopping:false,batch:!!cases};
  renderRunState();
  try{
@@ -119,14 +125,16 @@ async function run(cases){
    const results=await checkCases(cases,invoke,()=>job.stopping,rows=>{
     if(out.isConnected)out.textContent=rows.length+' of '+cases.length+' tests finished…';
    });
-   const summary=results.filter(r=>r.pass).length+' of '+cases.length+' passed. '+results.length+' executed.';
+   const summary=profile?judgeSummary(results,cases.length,job.stopping):results.filter(r=>r.pass).length+' of '+cases.length+' passed. '+results.length+' executed.';
    const details=results.map(({index,pass,result,expected})=>{
-    const title='Case '+(index+1)+' · ';
+    const title='Case '+(index+1)+' · '+(profile?'Input '+JSON.stringify(cases[index].input)+' · ':'');
     if(pass)return title+'Passed';
     if(result.status!=='completed')return title+formatRunResult(result);
     return title+'Wrong answer\nExpected: '+JSON.stringify(expected)+'\nActual: '+JSON.stringify(result.stdout);
    });
-   runReports.set(key,[summary,...details].join('\n\n'));
+   const changed=profile&&out.isConnected&&$('ta').value!==draft;
+   runReports.set(key,(changed?'Earlier draft · ':'')+[summary,...details].join('\n\n'));
+   if(profile&&out.isConnected){out.scrollTop=0;if(!document.querySelector('.editor-focus'))out.scrollIntoView({block:'nearest'})}
   }else runReports.set(key,formatRunResult(await invoke(input)));
  }catch(error){runReports.set(key,'Runner error: '+String(error))}
  finally{activeRun=null;renderRunState()}
@@ -152,8 +160,9 @@ function compare(v){
  document.getElementById('res').innerHTML=`<h2>${d[0][0]} of ${a.length} reference lines match</h2><p>This compares text line by line. It does not compile or run your code.</p>${out.length?`<pre tabindex="0">${out.join('\n')}</pre>`:''}`;
 }
 function act(ev){
- const x=ev.target.closest('[data-t],[data-e],[data-v],#rnd,#ok,#cp,#home,#all,#lt,#pr,#rd,#peek,#cmp,#clr,#run,#stop,[data-th],[data-sy]');if(!x)return;
+ const x=ev.target.closest('[data-t],[data-e],[data-v],#judge-list,#rnd,#ok,#cp,#home,#all,#lt,#pr,#rd,#peek,#cmp,#clr,#run,#stop,[data-th],[data-sy]');if(!x)return;
  if(['pr','rd','peek','cmp','clr','run','stop'].includes(x.id))return practise(x);
+ if(x.id==='judge-list')return browse(E.filter(e=>profiles.has(e.id)),'Judge ready');
  if(x.id==='lt'){const p=document.getElementById('themes');p.hidden=!p.hidden;x.setAttribute('aria-expanded',!p.hidden);return}
  if(x.dataset.v!==undefined){variant=Number(x.dataset.v);return browse(list,label,cur)}
  if(x.dataset.th)return theme(x.dataset.th);
