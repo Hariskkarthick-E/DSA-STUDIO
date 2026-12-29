@@ -17,7 +17,7 @@ export async function checkCases(cases, invoke, stopped, report){
   return results;
 }
 
-export function mountCases(panel,key,start){
+export function mountCases(panel,key,start,judge){
   const list=panel.querySelector('.case-list');
   const warning=panel.querySelector('.save-status');
   let items=[];
@@ -44,12 +44,24 @@ export function mountCases(panel,key,start){
       list.append(row);
     });
     panel.querySelector('.test-all').disabled=!items.length;
+    if(custom)custom.disabled=!items.length;
   }
-  panel.querySelector('.add-case').onclick=()=>{
-    items.push({input:document.getElementById('in').value,expected:''});
-    save();draw();list.lastElementChild.querySelectorAll('textarea')[1].focus();
-  };
-  panel.querySelector('.test-all').onclick=()=>start(items.map(x=>({...x})));
+  const read=()=>items.map(item=>({...item}));
+  const custom=judge?document.createElement('button'):null;
+  if(custom){
+    custom.textContent='Judge my cases';
+    custom.onclick=()=>judge(read());
+    const run=panel.querySelector('.test-all');
+    run.textContent='Run as full program';
+    run.before(custom);
+  }
+  function add(item){
+    items.push({...item});
+    save();draw();panel.open=true;
+    list.lastElementChild.querySelectorAll('textarea')[1].focus();
+  }
+  panel.querySelector('.add-case').onclick=()=>add({input:document.getElementById('in').value,expected:''});
+  panel.querySelector('.test-all').onclick=()=>start(read());
   draw();
-  return ()=>items.map(item=>({...item}));
+  return {read,add};
 }

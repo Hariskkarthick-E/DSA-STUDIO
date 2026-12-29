@@ -1,3 +1,4 @@
+import {remaining} from "./problem-cases.js";
 // Only fixed adapters supply C++ scaffolding. Case data always travels over stdin.
 const scalar='int n; if(!(cin>>n)) return 2;';
 const pair='int a,b; if(!(cin>>a>>b)) return 2;';
@@ -102,6 +103,7 @@ export const structures={
 
 export const profiles=new Map(Object.entries({
  ...structures,
+ ...remaining({profile,program,vector,pair,list,printVector,treeRead,levelOrder,cycles}),
  'selection-sort':sorting('selection_sort'),
  'insertion-sort':sorting('insertion_sort'),
  'merge-sort':profile('merge_sort(v,0,n-1)',vector,list+' (include the merge helper)',sortTests,'merge_sort(v,0,n-1); auto& answer=v; '+printVector),
@@ -148,6 +150,17 @@ export const profiles=new Map(Object.entries({
  'pattern-vi-partition-array-of-maximum':profile('DP().knapsack(v)',vector,list+' (equal partition, output 1 or 0)',[['4 1 5 11 5',1],['4 1 2 3 5',0],['3 1 2 5',0]])
 }));
 
+const draftNotes={
+ 'tribonacci-sequence-basic':'Check that the next term uses all three previous values before shifting.',
+ 'decimel-to-binary':'Handle zero explicitly. Its binary representation is 0.',
+ 'cycle-detection':'Check that cyclehelper starts each disconnected component from its own vertex.',
+ 'max-and-min-k-window':'Check the deque indices and expiration condition for minimum values.',
+ 'crud-6-operation-in-ll':'Use one-based positions for both insertion and deletion.',
+ 'pattern-iv-palindrome-substring':'Only count substrings whose end is at or after their start.',
+ 'combination-sum':'Return each combination once. Repeated rows fail the comparison.'
+};
+for(const [id,hint] of Object.entries(draftNotes))profiles.get(id).hint=hint;
+
 export function wrapDraft(profile,draft){
  if(profile.program)return draft;
  return `#include <iostream>
@@ -181,7 +194,7 @@ export function testDraft(profile,source){
  if(profile.program)return source;
  return source.split(/^[ \t]*int main\s*\(/m)[0].replace(/^#include "(selection|insertion)-sort.h"/gm,'').trimEnd();
 }
-export function mountJudge(profile,start,getCustom,source){
+export function mountJudge(profile,start,custom,source,variant=0){
  if(!profile)return;
  const button=document.createElement('button');
  button.id='judge';button.textContent=profile.program?'Judge program':'Judge method';
@@ -189,7 +202,7 @@ export function mountJudge(profile,start,getCustom,source){
  const panel=document.createElement('details');
  panel.className='workspace-settings';
  const summary=document.createElement('summary');
- summary.textContent=profile.call+' · '+profile.cases.length+' judge cases';
+ summary.textContent='Test cases ('+profile.cases.length+') · '+profile.call;
  const note=document.createElement('p');
  note.textContent=(profile.program?'Write the complete program including main().':'Write the function or class and helpers without main().')+' Input uses '+profile.format+'. Output spaces matter. Quotes show the exact text and \\n marks a line break.';
  const samples=document.createElement('div');
@@ -212,7 +225,12 @@ export function mountJudge(profile,start,getCustom,source){
   };
   return copy;
  }
- samples.append(copyButton('Copy test code',testDraft(profile,source)));
+ if(profile.hint||variant){
+  const hint=document.createElement('p');
+  hint.textContent=variant?'Use the input and output contract from version 1. This alternate reference may need adapting.':profile.hint;
+  samples.append(hint);
+ }
+ if(!variant)samples.append(copyButton(profile.hint?'Copy reference draft':'Copy test code',testDraft(profile,source)));
  for(const [index,item] of profile.cases.entries()){
   const row=document.createElement('div'),example=document.createElement('pre');
   row.className='judge-example';
@@ -221,11 +239,16 @@ export function mountJudge(profile,start,getCustom,source){
   const one=document.createElement('button');
   one.textContent='Judge case '+(index+1);
   one.onclick=()=>start([item],{...profile,caseNumber:index+1});
-  row.append(one);samples.append(row);
+  one.className='judge-single';
+  const edit=document.createElement('button');
+  edit.className='judge-edit';
+  edit.textContent='Edit a copy';
+  edit.onclick=()=>custom.add(item);
+  row.append(one,edit);samples.append(row);
  }
  const label=document.createElement('label'),include=document.createElement('input');
  include.type='checkbox';label.append(include,' Include My test cases');
  panel.append(summary,note,samples,label);
  document.querySelector('.run-toolbar').after(panel);
- button.onclick=()=>start([...profile.cases,...(include.checked?getCustom():[])],profile);
+ button.onclick=()=>start([...profile.cases,...(include.checked?custom.read():[])],profile);
 }

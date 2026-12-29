@@ -66,13 +66,17 @@ Tauri 2 / Rust, Svelte 5 / TypeScript / Vite, CodeMirror 6, SQLite, GCC or Clang
 Read [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [SECURITY.md](SECURITY.md), [PERFORMANCE.md](PERFORMANCE.md) and [TESTING.md](TESTING.md).
 
 
-## Phase 3C · Personal judge
+## Personal judge
 
-In the desktop app open **All problems → Judge ready**, select an entry and choose **Practise typing**. There are 47 supported entries with 165 built-in cases. Expand the case panel above the editor to see each input and expected output. Quoted examples show trailing spaces and escaped line breaks.
+In the desktop app open **All problems → Judge ready**, select an entry and choose **Practise typing**. All 78 problems and 7 templates have built-in cases, 295 in total. The three notes are outside the judge. Expand the case panel above the editor to see each input and expected output. Quoted examples show trailing spaces and escaped line breaks.
 
-- **Judge method** covers 31 entries. Type the saved function or class and helpers without the demo main or local project headers. A temporary wrapper supplies input and prints the result. Diagnostics identify draft.cpp and judge.cpp separately. For Rat in a Maze select version 1.
-- **Judge program** covers 16 entries. Type the complete program including main and headers. The judge sends the draft unchanged to the compiler. Some original programs use bits/stdc++.h and require a compatible toolchain.
+- **Judge method** covers 56 entries. Type the saved function or class and helpers without the demo main or local project headers. A temporary wrapper supplies input and prints the result. Diagnostics identify draft.cpp and judge.cpp separately. Alternate versions use the same case format as version 1.
+- **Judge program** covers 29 entries. Type the complete program including main and headers. The judge sends the draft unchanged to the compiler. Some original programs use bits/stdc++.h and require a compatible toolchain.
 - **Run** continues to execute standalone programs with your input.
+
+[Browse every test case](TEST_CASES.md) or run `node scripts/test-catalogue.mjs` to regenerate the guide. **Edit a copy** saves an editable case under **My test cases** for this draft and version. Choose **Judge my cases** to run just your personal cases with the method wrapper. **Run as full program** expects a standalone draft. For a full-program exercise use **Run tests**. The toolbar judge includes your custom cases only when you select **Include My test cases**.
+
+Some saved snippets are incomplete or contain mistakes. **Copy reference draft** preserves those examples, and the panel describes the expected interface or a known issue. Some exercises require adding input or output, choosing one of two implementations, or completing a helper. The two menu templates exercise numberdigits. Tree Terminologies exercises totalnodes and validbst. All cases are examples, not a proof of correctness.
 
 [Open the Phase 3C testing guide](JUDGE_EXAMPLES.md) for 13 linked-list, tree and graph entries with 46 cases and paste-ready code. Regenerate it with `node scripts/judge-examples.mjs`. In the case panel, **Copy test code** copies your saved implementation with demo mains and local sort headers omitted for method exercises. Paste into an empty draft. **Judge case** tests just that example. **Copy input** and **Copy expected** preserve whitespace. The toolbar judge runs all cases. Your draft stays untouched until you paste.
 
@@ -82,4 +86,4 @@ Phase 3B added selection, insertion and merge sort, obstacle grids, subsets with
 
 Add extra cases under **My test cases**, then select **Include My test cases** in the judge panel. Spaces matter. The comparison normalizes Windows line endings and ignores one final newline. Each case recompiles. Stop ends the batch. Accepted means all selected cases passed. Use only trusted drafts.
 
-To exercise the stored sources with g++ in PowerShell, run `$env:TEST_JUDGE = "1"` then `npm test`. The test omits demo mains and local sort headers from temporary method copies. It checks three known mismatches. Tribonacci returns 3 and 17 for inputs 3 and 5 instead of 2 and 7. Decimal-to-binary prints nothing for zero. The app leaves the original references untouched.
+To exercise the stored sources with g++ in PowerShell, run `$env:TEST_JUDGE = "1"` then `npm test`. The suite uses temporary method copies, test-only fixtures and small adaptations where stored snippets are incomplete or incorrect. No fixture is bundled with the app. Three known mismatches are checked explicitly. Tribonacci returns 3 and 17 for inputs 3 and 5 instead of 2 and 7. Decimal-to-binary prints nothing for zero. The app leaves the original references untouched.
