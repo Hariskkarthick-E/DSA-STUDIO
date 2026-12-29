@@ -42,3 +42,7 @@ Standalone GCC smoke program passed under C++17, C++20 and C++23 in Linux. No de
 - Judge: empty inputs, duplicate/boundary cases, matrix, circular linked list, nullable/deep tree and graph fixtures; independent expected results and comparator checks. Mark generated tests unapproved until reviewed.
 - Optional cloud: versioning and offline caching, two-account RLS tests for select/insert/update/delete, profile isolation, sync conflicts, sign-out and backup/recovery.
 - Release: real Windows installer, accessibility, offline practice, measured startup/memory/CPU, recovery. Never fabricate measurements.
+
+## Editor and cases
+
+Run npm ci and npm test. All 12 Node checks passed, including output comparison, cancellation and compile failure handling. Chromium smoke testing against staged assets with a simulated Tauri bridge covered editor loading, Ctrl+Enter, two cases, mismatch output and draft/case persistence after reload. GCC separately produced 7 for inputs 3 4 and 0 7. Windows end-to-end testing remains pending.

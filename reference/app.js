@@ -1,3 +1,6 @@
+import {mountCases,checkCases} from './cases.js';
+let editor;
+function disposeEditor(){editor?.destroy();editor=null}
 import {loadCatalogue} from './catalogue.js';
 import {formatRunResult} from './runner-ui.js';
 const m=document.getElementById('m'),q=document.getElementById('q');
@@ -25,6 +28,8 @@ const runReports=new Map();
 function renderRunState(){
  const go=document.getElementById('run'),stop=document.getElementById('stop'),out=document.getElementById('out');
  if(!go||!stop||!out||!cur)return;
+ const fieldset=document.querySelector('.cases fieldset');
+ if(fieldset)fieldset.disabled=!!activeRun;
  go.disabled=!!activeRun; stop.disabled=!activeRun||activeRun.stopping;
  const key=draftKey();
  out.textContent=activeRun
@@ -39,6 +44,7 @@ const draftKey=()=> 'draft:'+cur.id+(variant?':'+variant:'');
 const versions=()=>cur.blocks.length>1?'<div class="versions" aria-label="Code versions">'+cur.blocks.map((b,i)=>'<button data-v="'+i+'" aria-pressed="'+(i===variant)+'">Version '+(i+1)+' · '+h(b.language)+'</button>').join('')+'</div>':'';
 const hl=c=>c.split(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:alignas|auto|bool|break|case|catch|char|class|const|constexpr|continue|default|delete|do|double|else|enum|false|float|for|friend|if|inline|int|long|namespace|new|nullptr|operator|private|protected|public|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typename|union|unsigned|using|virtual|void|while)\b|#\s*\w+|\b\d+\b|\b(?:vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph)\b|\b[A-Za-z_]\w*(?=\s*\())/).map((p,i)=>i%2?`<span class="${/^\/[\/*]/.test(p)?'cm':/^["']/.test(p)?'st':p[0]==='#'?'pp':/^\d/.test(p)?'nu':/^(vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph|int|bool|char|double|float|long|void|auto|short|unsigned|signed)$/.test(p)?'ty':/^(if|for|while|switch|return|sizeof|catch)$/.test(p)||/^(class|public|private|protected|const|else|new|delete|true|false|this|struct|static|break|continue|namespace|using|nullptr|alignas|case|constexpr|default|do|enum|friend|inline|operator|template|throw|try|typedef|typename|union|virtual)$/.test(p)?'kw':'fn'}">${h(p)}</span>`:h(p)).join('');
 function home(){
+ disposeEditor();
  let a=-90;const tot=E.length;
  const arcs=T.map((t,i)=>{const s=t.l.length/tot*360,pt=d=>[200+150*Math.cos(d*Math.PI/180),200+150*Math.sin(d*Math.PI/180)].join(' ');const p=`<path tabindex="0" role="button" aria-label="${h(t.n)}" data-t="${i}" style="stroke:${count(t.l)===t.l.length?'var(--k)':i%2?'var(--a2)':'var(--a)'}" d="M${pt(a+1)}A150 150 0 0 1 ${pt(a+s-1)}"><title>${h(t.n)}: ${t.l.length}</title></path>`;a+=s;return p}).join('');
  const big=[['Binary search','O(log n)'],['Kadane','O(n)'],['Merge sort','O(n log n)'],['Quick sort, worst','O(n²)'],['BFS and DFS','O(V+E)'],['Dijkstra, heap','O((V+E) log V)'],['Bellman-Ford','O(VE)'],['Kruskal','O(E log E)'],['Sieve','O(n log log n)'],['LCS','O(mn)']];
@@ -64,6 +70,7 @@ function wheel(){
  (function tick(){if(!w.isConnected)return;if(!down){if(calm.matches)v=0;else{a+=v+(over?0:.06);v*=.95}}w.style.transform=`rotate(${a}deg)`;requestAnimationFrame(tick)})();
 }
 function browse(l,name,pick){
+ disposeEditor();
  const next=pick||l[0];if(next!==cur)variant=0;list=l;label=name;cur=next;
  m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2><div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
  <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button></p>${versions()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
@@ -79,27 +86,45 @@ function practise(x){
  if(x.id==='stop')return stopCurrentRun();
  if(x.id==='clr'){if(x.textContent!=='Click again to clear'){x.textContent='Click again to clear';return}try{localStorage.removeItem(draftKey())}catch(e){}}
  let v='';try{v=localStorage.getItem(draftKey())||''}catch(e){}
+ disposeEditor();
  m.firstElementChild.classList.add('wide');
- m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span></div><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><div id="res" aria-live="polite"></div>`;
+ m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span></div><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><details class="cases"><summary>My test cases</summary><p>Compare stdout exactly, ignoring Windows line endings and one final newline. Each case recompiles your program.</p><fieldset style="border:0;padding:0;min-width:0"><div class="case-list"></div><div class="case-heading"><button class="add-case">Add case from input</button><button class="test-all" aria-pressed="true">Run tests</button></div></fieldset><span role="status" class="save-status"></span></details><div id="res" aria-live="polite"></div>`;
  const t=$('ta'),p=$('mir');let esc=false;
  const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.value=v;paint();renderRunState();
- t.oninput=()=>{paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
+ t.oninput=()=>{if(!t.hidden)paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
+ mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items));
+ import('./editor.bundle.js').then(({enhance})=>{
+   if(t.isConnected)editor=enhance(t,run);
+ }).catch(()=>{if(t.isConnected)document.querySelector('.save-status').textContent='Basic editor active. Build the desktop assets to enable CodeMirror.'});
  t.onscroll=()=>{p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return run()}if(e.key==='Escape'){esc=true;return}if((e.key==='Tab'&&!esc&&!e.shiftKey)||e.key==='Enter'){e.preventDefault();let s='    ';if(e.key==='Enter'){const l=t.value.slice(0,t.selectionStart).split('\n').pop();s='\n'+l.match(/^\s*/)[0]+(l.trim().endsWith('{')?'    ':'')}t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.oninput()}esc=false};
 }
-async function run(){
+async function run(cases){
  const $=i=>document.getElementById(i);
  const out=$('out'),go=$('run');
  if(!out||!go||activeRun)return;
  if(!nativeApi||!nativeStatus?.engineReady){out.textContent=nativeMessage()+' Nothing was compiled or run.';return}
  const code=$('ta').value,input=$('in').value,standard=$('std').value,key=draftKey();
  if(!code.trim()){out.textContent='Type some C++ code first.';return}
- activeRun={key,stopping:false};
+ activeRun={key,stopping:false,batch:!!cases};
  renderRunState();
  try{
-  const result=await nativeApi.invoke('run_code',{code,input,standard});
-  runReports.set(key,formatRunResult(result));
+  const invoke=input=>nativeApi.invoke('run_code',{code,input,standard});
+  if(cases){
+   const job=activeRun;
+   const results=await checkCases(cases,invoke,()=>job.stopping,rows=>{
+    if(out.isConnected)out.textContent=rows.length+' of '+cases.length+' tests finished…';
+   });
+   const summary=results.filter(r=>r.pass).length+' of '+cases.length+' passed. '+results.length+' executed.';
+   const details=results.map(({index,pass,result,expected})=>{
+    const title='Case '+(index+1)+' · ';
+    if(pass)return title+'Passed';
+    if(result.status!=='completed')return title+formatRunResult(result);
+    return title+'Wrong answer\nExpected: '+JSON.stringify(expected)+'\nActual: '+JSON.stringify(result.stdout);
+   });
+   runReports.set(key,[summary,...details].join('\n\n'));
+  }else runReports.set(key,formatRunResult(await invoke(input)));
  }catch(error){runReports.set(key,'Runner error: '+String(error))}
  finally{activeRun=null;renderRunState()}
 }
@@ -109,7 +134,7 @@ async function stopCurrentRun(){
  job.stopping=true;renderRunState();
  try{
   const requested=await nativeApi.invoke('stop_run');
-  if(!requested&&activeRun===job){job.stopping=false;renderRunState()}
+  if(!requested&&activeRun===job&&!job.batch){job.stopping=false;renderRunState()}
  }catch(error){
   if(activeRun===job){job.stopping=false;renderRunState();const out=document.getElementById('out');if(out)out.textContent='Stop request failed: '+String(error)}
  }

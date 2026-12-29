@@ -2,7 +2,10 @@
 
 A Windows-first, local-first C++ DSA practice workspace built around the owner's own implementations, templates and revision workflow.
 
-**Current milestone: native C++ execution engine (Phase 2A).** The owner confirmed the desktop foundation runs on Windows. Real compile/run/stop is implemented and the standalone Rust runner is tested on Linux and type-checked for Windows MSVC; full updated Windows desktop execution is pending owner validation. Automatic judging remains future work.
+**Phase 2B is underway.** CodeMirror 6 and personal stdout test cases are integrated. The updated Windows desktop flow still needs runtime validation.
+
+In Practise typing, use Ctrl+Space for suggestions, Ctrl+F for search and Ctrl+Enter to run. Open My test cases and add a case from Input. Edit its input and expected stdout, then use Run tests. Cases persist in local storage per reference variant. Each case recompiles the same draft using the selected standard. Comparison preserves spaces and blank lines except one final newline, normalizing CRLF. Stop ends the batch. Check my code remains a separate reference comparison. Only run trusted code.
+
 
 ## Open SAN DSA Command Deck
 
@@ -11,7 +14,9 @@ The dedicated reference page contains 88 entries (91 original code/text blocks) 
 Clone this repository, then from its root run:
 
 ```sh
-python -m http.server 8000
+npm ci
+npm run build:desktop
+python -m http.server 8000 --directory dist
 ```
 
 Open http://localhost:8000/ (or http://localhost:8000/reference/) in your browser. The owner's Command Deck includes the rotating topic dashboard, progress and complexity panel, search by title/topic/code, selected reference variants, typing practice with local drafts and line comparison, revision tracking, copy, random recall and app/editor theme controls. The reference catalogue is fetched from committed source files; the UI and Latin font subsets are served locally without an external CDN. Use an HTTP server rather than opening HTML as a file. Browser-local progress, drafts and themes are stored on the current origin. Run/Stop use the native engine in the desktop app; browser preview still cannot execute C++. Text comparison is recall feedback, not judging. The reference files are intentionally public at the owner's direction; never put secrets or account-specific progress into this collection. Code is displayed unchanged, not guaranteed to compile as a standalone program.

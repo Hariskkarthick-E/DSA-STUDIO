@@ -11,7 +11,15 @@
     "test:runner": "cargo test --manifest-path src-tauri/runner/Cargo.toml --locked"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.13.1"
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "@tauri-apps/cli": "2.13.1",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2"
   },
   "engines": {
     "node": ">=20"

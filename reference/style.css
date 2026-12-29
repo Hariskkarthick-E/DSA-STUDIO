@@ -43,3 +43,17 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 
 /* Run toolbar lives inside the typing column, before the editor. */
 .run-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.run-toolbar .run-primary{background:var(--a);color:var(--on);border-color:transparent}.run-toolbar span{color:var(--m);font-size:12px}.run-toolbar button,.run-toolbar select{min-height:40px;padding:4px 12px}
+.ed .cm-editor{height:100%;overflow:hidden;border-radius:18px;background:var(--s-bg,transparent);color:var(--s-tx,var(--t));font:14px/1.75 'JetBrains Mono',monospace}
+.ed .cm-scroller{font-family:inherit}
+.ed .cm-gutters,.ed .cm-panels,.ed .cm-tooltip{background:var(--w);color:var(--m);border-color:var(--l)}
+.ed .cm-content{caret-color:var(--s-tx,var(--t))}
+.ed .cm-cursor{border-color:var(--s-tx,var(--t))}
+.ed .cm-activeLine,.ed .cm-activeLineGutter{background:var(--g)}
+.ed .cm-editor .cm-selectionBackground,.ed .cm-editor.cm-focused .cm-selectionBackground{background:color-mix(in srgb,var(--a) 34%,transparent)}
+.ed .cm-search button,.ed .cm-search input{min-height:28px;padding:3px 7px;background:var(--w);color:var(--t)}
+.cases{margin-top:16px;border-top:1px solid var(--l);padding-top:12px}
+.cases summary{cursor:pointer;font-weight:800}
+.case-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.case-row{padding:8px 0;border-bottom:1px solid var(--l)}
+.case-row textarea{height:88px}
+.save-status{color:var(--o)}

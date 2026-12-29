@@ -34,9 +34,23 @@ await rm(staging, {recursive: true, force: true});
 await mkdir(staging, {recursive: true});
 try {
   // Explicit allowlist: never package the entire repository, local data or .git.
-  for (const path of ["index.html", "reference/index.html", "reference/app.js", "reference/catalogue.js", "reference/runner-ui.js", "reference/style.css", "reference/fonts/LICENSES.txt", "reference/fonts/nunito-latin.woff2", "reference/fonts/jetbrains-mono-latin.woff2"]) {
+  for (const path of ["index.html", "reference/index.html", "reference/app.js", "reference/catalogue.js", "reference/runner-ui.js", "reference/cases.js", "reference/style.css", "reference/fonts/LICENSES.txt", "reference/fonts/nunito-latin.woff2", "reference/fonts/jetbrains-mono-latin.woff2"]) {
     const to = resolve(staging, path); await mkdir(dirname(to), {recursive: true}); await writeFile(to,await trustedRead(resolve(root,path)));
   }
+  const {build}=await import('esbuild');
+  const result=await build({entryPoints:[resolve(root,'reference/editor.js')],bundle:true,
+    format:'esm',platform:'browser',target:'es2022',minify:true,metafile:true,
+    outfile:resolve(staging,'reference/editor.bundle.js')});
+  const packages=new Set(Object.keys(result.metafile.inputs).map(p=>p.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/)?.[1]).filter(Boolean));
+  const licenses=[];
+  for(const name of packages){
+    const dir=resolve(root,'node_modules',name);
+    const names=await (await import('node:fs/promises')).readdir(dir);
+    const file=names.find(n=>/^license(\.|$)/i.test(n));
+    if(!file) throw new Error('Missing license for '+name);
+    licenses.push(name+'\n'+await readFile(resolve(dir,file),'utf8'));
+  }
+  await writeFile(resolve(staging,'reference/editor-licenses.txt'),licenses.join('\n'));
   for (const path of files) {
     const to = resolve(staging, "content/reference", path); await mkdir(dirname(to), {recursive: true}); await writeFile(to,await trustedRead(resolve(catalogueRoot,path)));
   }
