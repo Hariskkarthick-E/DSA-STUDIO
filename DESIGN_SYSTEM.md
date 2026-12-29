@@ -1,6 +1,6 @@
 # Design system (Phase 0)
 
-Source of truth: owner's supplied SAN DSA Studio HTML design. It is a prototype, not the runtime application. Reimplement its visible shell and states in Svelte, not the exported design tool runtime. Keep the source as a private reference. Preserve the eight navigation labels and layout rather than adopting generic judge or dashboard UI.
+Source of truth: owner's supplied SAN DSA Studio HTML design, superseded for the reference/dashboard and typing-practice views by the owner's SAN DSA Command Deck redesign. It is a prototype, not the runtime application. Reimplement its visible shell and states in Svelte, not the exported design tool runtime. Keep the source as a private reference. Preserve the eight navigation labels and layout rather than adopting generic judge or dashboard UI.
 
 ## Tokens extracted from reference
 
@@ -24,7 +24,7 @@ Typography: Nunito Variable primary; Plus Jakarta Sans alternative; JetBrains Mo
 
 - Dashboard: resume recent practice, real progress and revision queue; empty state before attempts.
 - Problems: topic/category and kind filters; practice entries separate from judgeable problems.
-- Code Reference (implemented as standalone reference/index.html): dedicated catalogue sidebar with search, topic/type filters, active entry, selectable variants, scrollable monospaced code display, copy and raw-file links. Uses the reference palette and responsive layout; system font fallbacks until local font bundles are added.
+- Command Deck / Code Reference (implemented at reference/index.html): three-panel dashboard with interactive rotating topic dial, progress and complexity, browsable code list and selectable versions, syntax-coloured read/copy view, side-by-side typing practice with hide reference, draft, text comparison and input/output controls. Control center includes six app themes and code theme presets/custom colors. Preserves the owner's supplied layout and colors; local Latin subsets of Nunito and JetBrains Mono are bundled with license notices; uncommon glyphs may use fallback fonts. No functional compiler yet.
 - Workspace: left problem/reference/hints panel, right CodeMirror editor plus results; draggable split; Run with custom input, Submit against approved cases only. Show original on demand, no forced scaffold. Real diagnostics and unknown states. No fake Accepted.
 - Visualiser: main canvas/tree/graph with playback controls and timeline; side pseudocode and step explanation.
 - Playground: free practice and interactive built-in algorithms, distinct from judged tasks.

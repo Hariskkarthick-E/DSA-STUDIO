@@ -1,43 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <title>Code Reference · SAN DSA Studio</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
-</head>
-<body>
-  <div class="shell">
-    <header class="glass header">
-      <div class="brand"><span class="mark" aria-hidden="true">◈</span><span>SAN DSA Studio</span></div>
-      <nav aria-label="Current section"><span class="active">Code Reference</span></nav>
-      <button id="theme" type="button" aria-label="Switch to light appearance">Light mode</button>
-    </header>
-    <main class="workspace">
-      <aside class="glass library">
-        <div class="intro"><h1>Code Reference</h1><p>Find and revisit your own implementations.</p></div>
-        <label for="search">Search implementations</label>
-        <input id="search" type="search" placeholder="Search algorithms or topics…" autocomplete="off">
-        <div class="filters">
-          <label>Topic<select id="topic"><option value="">All topics</option></select></label>
-          <label>Type<select id="kind"><option value="">All types</option><option value="problem">Problems</option><option value="template">Templates</option><option value="note">Notes</option></select></label>
-        </div>
-        <div class="list-head"><span id="count" role="status">Loading…</span><button id="clear" type="button">Reset</button></div>
-        <ul id="entries" aria-label="Reference entries"></ul>
-      </aside>
-      <section class="glass detail" aria-labelledby="entry-title">
-        <div class="detail-head">
-          <div><p id="entry-topic" class="topic-label"></p><h2 id="entry-title">Your code collection</h2><p id="entry-kind"></p></div>
-          <div class="actions"><button id="copy" type="button" class="primary" disabled>Copy code</button><a id="raw" hidden target="_blank" rel="noopener">View raw</a></div>
-        </div>
-        <div class="variants" id="variants" aria-label="Code variants"></div>
-        <div id="status" role="status">Loading reference entries…</div>
-        <div class="code-surface"><pre><code id="code"></code></pre></div>
-        <footer class="detail-foot"><span id="language"></span><span id="lines"></span></footer>
-      </section>
-    </main>
-  </div>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SAN DSA Command Deck</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<link rel="stylesheet" href="./style.css"></head><body>
+<header><h1>SAN DSA Studio</h1><input id="q" type="search" placeholder="Search problems or code" aria-label="Search problems or code"><button id="home" aria-pressed="true">Dashboard</button><button id="all" aria-pressed="false">Problems</button><button id="lt" aria-expanded="false">Control center</button></header>
+<div id="themes" class="p" hidden></div>
+<main id="m" aria-live="polite"><section class="p"><h2>Loading Command Deck…</h2><p>Reading your repository code collection.</p></section></main>
+
+<script type="module" src="./app.js"></script></body></html>

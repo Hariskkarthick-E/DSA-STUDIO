@@ -1,11 +1,13 @@
 # Testing strategy
 
-## Code Reference milestone
+## Command Deck and Code Reference milestone
 
 - Source collection: 88 entries, 91 non-empty fenced blocks (89 classified C++, 2 text). One empty placeholder excluded. The original code block bytes were preserved; titles/topics/types were retained but external source links and raw exports were not included.
 - `python tests/reference_integrity.py`: verified each listed file exists, is non-empty UTF-8, matches its recorded SHA-256 digest, and has a unique identity and path; all source files are catalogued. Passed for 88 entries and 91 files.
-- `node --check reference/app.js`: passed.
-- Chromium end-to-end test could not launch because the installed wrapper has no browser binary. No browser-rendering pass is claimed.
+- `node --check reference/app.js` and `node --check reference/catalogue.js`: passed.
+- `node --test tests/command_deck.test.mjs`: 3 passed (88 entries, all 91 SHA-256 hashes, path traversal rejection, missing-source errors).
+- Local HTTP smoke: root reference page, full catalogue, stylesheet, modules and both local font resources fetched successfully. The uploaded redesign's embedded code hashes exactly match the 91 committed source files; no reference files were changed.
+- Chromium binary is missing in the execution environment. No visual/browser interaction pass is claimed for the redesign; native C++ engine is not connected.
 - These are references, not 88 validated judging problems; source snippets may require setup or completion.
 
 ## Earlier Phase 0 observations

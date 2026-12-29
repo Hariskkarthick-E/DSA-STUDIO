@@ -21,7 +21,7 @@ src-tauri/
   capabilities/           least privilege permissions
   migrations/             local schema evolution
 content/reference/        repository-backed reference catalogue and original code
-reference/                standalone reference page (implemented)
+reference/                Command Deck dashboard, reference and typing practice (implemented)
 content/problems/         approved public judge fixtures (future)
 tests/                    synthetic fixtures, integration/e2e checks
 scripts/                  setup and import tooling (no private files)
@@ -33,7 +33,7 @@ The repository-backed reference collection and standalone reference page are imp
 
 The repository is the source of truth for the public reference collection. No Notion service, integration, account, import wizard or source links are needed. Each entry has a readable stable slug, title, topic, kind (problem/template/note), and ordered code blocks (path, language, SHA-256). Original code bytes live in separate source files; do not overwrite them when adding corrections or practice variants. Missing statements/tests stay missing; fragments and templates are not automatically judgeable.
 
-The standalone reference view fetches the repository catalogue and selected source file over HTTP, renders code as text, filters by topic/type/title, preserves separate variants, and supports copy/raw view and appearance. Later port to Svelte and bundle the catalogue/files as read-only desktop resources for offline reference. Do not require an online connection or account to read bundled code.
+The Command Deck fetches the repository catalogue and source files over local HTTP with bounded parallelism so title/topic/code search works immediately after loading. The original HTML layout, dashboard, rotation, revision tracking, syntax colours, copy, selected variants and typing practice are integrated; source text is escaped before syntax-coloured rendering. Browser localStorage retains revision flags, theme preferences and per-variant drafts. Native engine is not available yet: `run_code` and `stop_run` are existing Tauri adapter hooks, not implemented commands. Text comparison is only recall feedback, not judging. Later port to Svelte and bundle the catalogue/files as read-only desktop resources for offline reference.
 
 Practice flow: select own topic/entry → choose blank recall, starter, original-reference view, or resume own draft → edit full program or function → run custom input → inspect results against approved tests → save attempt → revision notebook. Do not force a Solution class or another platform's signatures. Original reference is reveal-on-demand. Independent educational visualisers do not depend on arbitrary source parsing.
 

@@ -1,73 +1,136 @@
-const root = new URL("../content/reference/", import.meta.url);
-const $ = id => document.getElementById(id);
-const ui = Object.fromEntries(["theme","search","topic","kind","count","clear","entries","entry-title","entry-topic","entry-kind","copy","raw","variants","status","code","language","lines"].map(id => [id,$(id)]));
-let entries = [], active = null, variant = 0, currentCode = "", request = 0;
-const kindLabel = {problem:"Practice problem",template:"Template",note:"Note"};
-const normal = s => s.normalize("NFKD").toLowerCase();
-function text(node,value){ node.textContent=value; }
-function button(label, handler, selected){
-  const b=document.createElement("button"); b.type="button"; text(b,label); b.setAttribute("aria-pressed",String(selected)); b.addEventListener("click",handler); return b;
+import {loadCatalogue} from './catalogue.js';
+const m=document.getElementById('m'),q=document.getElementById('q');
+let E;
+try { E=await loadCatalogue(new URL('../content/reference/',import.meta.url)); }
+catch(error) {
+  m.replaceChildren();
+  const panel=document.createElement('section');panel.className='p';
+  const title=document.createElement('h2');title.textContent='Unable to load your code collection';
+  const message=document.createElement('p');message.textContent=String(error.message||error)+' Serve the repository root with a local HTTP server and reload.';
+  panel.append(title,message);m.append(panel);throw error;
 }
-function filtered(){
-  const query=normal(ui.search.value.trim());
-  return entries.filter(e=>(!ui.topic.value||e.topic===ui.topic.value)&&(!ui.kind.value||e.kind===ui.kind.value)&&normal(e.title+" "+e.topic+" "+kindLabel[e.kind]).includes(query));
+let done={};try{done=JSON.parse(localStorage.getItem('done'))||{}}catch(e){}
+const T=[...new Set(E.map(e=>e.topic))].map(n=>({n,l:E.filter(e=>e.topic===n)}));
+const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const count=l=>l.filter(e=>done[e.id]).length;
+let list=[],cur,label='',variant=0;
+const draftKey=()=> 'draft:'+cur.id+(variant?':'+variant:'');
+const versions=()=>cur.blocks.length>1?'<div class="versions" aria-label="Code versions">'+cur.blocks.map((b,i)=>'<button data-v="'+i+'" aria-pressed="'+(i===variant)+'">Version '+(i+1)+' · '+h(b.language)+'</button>').join('')+'</div>':'';
+const hl=c=>c.split(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:alignas|auto|bool|break|case|catch|char|class|const|constexpr|continue|default|delete|do|double|else|enum|false|float|for|friend|if|inline|int|long|namespace|new|nullptr|operator|private|protected|public|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typename|union|unsigned|using|virtual|void|while)\b|#\s*\w+|\b\d+\b|\b(?:vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph)\b|\b[A-Za-z_]\w*(?=\s*\())/).map((p,i)=>i%2?`<span class="${/^\/[\/*]/.test(p)?'cm':/^["']/.test(p)?'st':p[0]==='#'?'pp':/^\d/.test(p)?'nu':/^(vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph|int|bool|char|double|float|long|void|auto|short|unsigned|signed)$/.test(p)?'ty':/^(if|for|while|switch|return|sizeof|catch)$/.test(p)||/^(class|public|private|protected|const|else|new|delete|true|false|this|struct|static|break|continue|namespace|using|nullptr|alignas|case|constexpr|default|do|enum|friend|inline|operator|template|throw|try|typedef|typename|union|virtual)$/.test(p)?'kw':'fn'}">${h(p)}</span>`:h(p)).join('');
+function home(){
+ let a=-90;const tot=E.length;
+ const arcs=T.map((t,i)=>{const s=t.l.length/tot*360,pt=d=>[200+150*Math.cos(d*Math.PI/180),200+150*Math.sin(d*Math.PI/180)].join(' ');const p=`<path tabindex="0" role="button" aria-label="${h(t.n)}" data-t="${i}" style="stroke:${count(t.l)===t.l.length?'var(--k)':i%2?'var(--a2)':'var(--a)'}" d="M${pt(a+1)}A150 150 0 0 1 ${pt(a+s-1)}"><title>${h(t.n)}: ${t.l.length}</title></path>`;a+=s;return p}).join('');
+ const big=[['Binary search','O(log n)'],['Kadane','O(n)'],['Merge sort','O(n log n)'],['Quick sort, worst','O(n²)'],['BFS and DFS','O(V+E)'],['Dijkstra, heap','O((V+E) log V)'],['Bellman-Ford','O(VE)'],['Kruskal','O(E log E)'],['Sieve','O(n log log n)'],['LCS','O(mn)']];
+ m.innerHTML=`<div class="g v"><section class="p"><h2>Topics</h2>${T.map((t,i)=>`<button class="row" data-t="${i}" style="background:linear-gradient(90deg,color-mix(in srgb,var(--k) 25%,transparent) ${count(t.l)/t.l.length*100}%,transparent 0)"><span>${h(t.n)}</span><span>${count(t.l)}/${t.l.length}</span></button>`).join('')}</section>
+ <section class="p"><svg viewBox="0 0 400 400"><g class="spin" aria-hidden="true"><circle cx="200" cy="200" r="185" fill="none" style="stroke:var(--a)" opacity=".35" stroke-width="6" stroke-dasharray="2 10"/><circle cx="200" cy="15" r="7" style="fill:var(--k)"/></g><g class="rev" aria-hidden="true"><circle cx="200" cy="200" r="120" fill="none" style="stroke:var(--a)" opacity=".6" stroke-width="3" stroke-dasharray="90 40 10 40"/><circle cx="320" cy="200" r="5" style="fill:var(--o)"/></g><circle cx="200" cy="200" r="104" style="fill:var(--w);stroke:var(--l)"/><g id="wheel" style="transform-origin:200px 200px">${arcs}</g><g style="fill:var(--t);pointer-events:none" text-anchor="middle"><text id="c1" x="200" y="200" font-size="56" font-weight="800">${count(E)}</text><text id="c2" x="200" y="232" font-size="16" style="fill:var(--m)">of ${tot} revised</text></g></svg>
+ <div style="text-align:center;margin-top:12px"><button id="rnd">Quiz me on a random one</button></div></section>
+ <section class="p"><h2>Time complexity, at a glance</h2>${big.map(x=>`<div class="row"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</section></div>`;
+ wheel();
 }
-function renderList(){
-  const visible=filtered(); ui.entries.replaceChildren();
-  text(ui.count,visible.length+" of "+entries.length+" entries");
-  for(const entry of visible){
-    const li=document.createElement("li"), b=button(entry.title,()=>selectEntry(entry),entry.id===active?.id);
-    const meta=document.createElement("span"); meta.className="meta"; text(meta,entry.topic+" · "+kindLabel[entry.kind]); b.append(meta); li.append(b); ui.entries.append(li);
-  }
-  if(!visible.length){
-    const li=document.createElement("li"); li.className="empty";text(li,"No matching entries. Try another search or filter.");ui.entries.append(li); clearDetail();return;
-  }
-  if(!active||!visible.some(e=>e.id===active.id)) selectEntry(visible[0]);
+function wheel(){
+ const w=document.getElementById('wheel'),svg=w.ownerSVGElement,c1=document.getElementById('c1'),c2=document.getElementById('c2'),base=[c1.textContent,c2.textContent];
+ const calm=matchMedia('(prefers-reduced-motion: reduce)');
+ let a=0,v=0,last=null,moved=0,over=false,down=false;
+ const show=e=>{const p=e.target.closest('path');over=!!p;const t=p&&T[p.dataset.t];c1.textContent=t?count(t.l)+'/'+t.l.length:base[0];c2.textContent=t?(t.n.length>22?t.n.slice(0,20)+'…':t.n):base[1]};
+ const ang=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ svg.style.touchAction='pan-y';
+ svg.addEventListener('pointerover',show);svg.addEventListener('focusin',show);svg.addEventListener('focusout',()=>show({target:svg}));
+ svg.addEventListener('pointerleave',()=>show({target:svg}));
+ svg.onpointerdown=e=>{down=true;last=ang(e);moved=0;v=0};
+ svg.onpointermove=e=>{if(!down)return;const n=ang(e),d=((n-last+540)%360)-180;last=n;a+=d;v=d;moved+=Math.abs(d);if(moved>4)svg.setPointerCapture(e.pointerId)};
+ svg.onpointerup=svg.onpointercancel=()=>{down=false};
+ svg.addEventListener('click',e=>{if(moved>4)e.stopPropagation();moved=0});
+ (function tick(){if(!w.isConnected)return;if(!down){if(calm.matches)v=0;else{a+=v+(over?0:.06);v*=.95}}w.style.transform=`rotate(${a}deg)`;requestAnimationFrame(tick)})();
 }
-function clearDetail(){
-  request++;active=null;currentCode="";text(ui["entry-title"],"No matching implementation");text(ui["entry-topic"],"");text(ui["entry-kind"],"");ui.variants.replaceChildren();text(ui.code,"");text(ui.status,"Change your filters to view code.");ui.copy.disabled=true;ui.raw.hidden=true;text(ui.lines,"");text(ui.language,"");
+function browse(l,name,pick){
+ const next=pick||l[0];if(next!==cur)variant=0;list=l;label=name;cur=next;
+ m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2><div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
+ <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button></p>${versions()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
+ if(pick&&innerWidth<=900)m.firstElementChild.lastElementChild.scrollIntoView();
 }
-function selectEntry(entry){
-  active=entry;variant=0;renderList();renderVariants();loadCode();
+const ref=()=>cur.blocks[variant].code;
+function practise(x){
+ const $=i=>document.getElementById(i);
+ if(x.id==='rd')return browse(list,label,cur);
+ if(x.id==='peek'){const r=$('ref');r.hidden=!r.hidden;x.textContent=r.hidden?'Show reference':'Hide reference';return}
+ if(x.id==='cmp')return compare($('ta').value);
+ if(x.id==='run')return run();
+ if(x.id==='stop'){window.__TAURI__?.core.invoke('stop_run').catch(e=>{$('out').textContent=String(e)});return}
+ if(x.id==='clr'){if(x.textContent!=='Click again to clear'){x.textContent='Click again to clear';return}try{localStorage.removeItem(draftKey())}catch(e){}}
+ let v='';try{v=localStorage.getItem(draftKey())||''}catch(e){}
+ m.firstElementChild.classList.add('wide');
+ m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button><div class="two"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div><h2>Your code</h2><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0"><button id="run" aria-pressed="true">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">Run your code to see output here.</pre></div></div><div id="res" aria-live="polite"></div>`;
+ const t=$('ta'),p=$('mir');let esc=false;
+ const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
+ t.value=v;paint();
+ t.oninput=()=>{paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
+ t.onscroll=()=>{p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
+ t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return run()}if(e.key==='Escape'){esc=true;return}if((e.key==='Tab'&&!esc&&!e.shiftKey)||e.key==='Enter'){e.preventDefault();let s='    ';if(e.key==='Enter'){const l=t.value.slice(0,t.selectionStart).split('\n').pop();s='\n'+l.match(/^\s*/)[0]+(l.trim().endsWith('{')?'    ':'')}t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.oninput()}esc=false};
 }
-function renderVariants(){
-  ui.variants.replaceChildren();
-  if(active.blocks.length>1) active.blocks.forEach((block,i)=>ui.variants.append(button("Version "+(i+1)+" · "+block.language,()=>{variant=i;renderVariants();loadCode()},i===variant)));
+async function run(){
+ const $=i=>document.getElementById(i),out=$('out'),go=$('run'),stop=$('stop'),api=window.__TAURI__?.core;
+ if(go.disabled)return;
+ if(!api){out.textContent='The native C++ engine is not connected yet. Nothing was compiled or run.';return}
+ go.disabled=true;stop.disabled=false;out.textContent='Compiling…';
+ try{out.textContent=await api.invoke('run_code',{code:$('ta').value,input:$('in').value,standard:$('std').value})}catch(e){out.textContent=String(e)}
+ go.disabled=false;stop.disabled=true;
 }
-async function loadCode(){
-  const seq=++request, selected=active, block=selected.blocks[variant];
-  currentCode="";ui.copy.disabled=true;ui.raw.hidden=true;text(ui.code,"");text(ui.lines,"");text(ui.language,"");
-  text(ui["entry-title"],selected.title);text(ui["entry-topic"],selected.topic);text(ui["entry-kind"],kindLabel[selected.kind]);text(ui.status,"Loading code…");
-  try{
-    const url=new URL(block.path,root);
-    if(!url.href.startsWith(root.href)) throw new Error("Invalid code path");
-    const response=await fetch(url);if(!response.ok)throw new Error("Code file unavailable");
-    const code=await response.text();if(seq!==request)return;
-    currentCode=code;text(ui.code,code);text(ui.language,block.language+" · Original reference");text(ui.lines,code.replace(/\n$/,"").split("\n").length+" lines");text(ui.status,"");
-    ui.copy.disabled=false;ui.raw.href=url.href;ui.raw.hidden=false;
-  }catch(e){if(seq===request)text(ui.status,"Could not load this code. Run the reference through a local web server or GitHub Pages.");}
+function compare(v){
+ const lines=s=>s.split('\n').filter(l=>l.trim()),key=l=>l.replace(/\s+/g,''),a=lines(ref()),b=lines(v);
+ if((a.length+1)*(b.length+1)>2000000){document.getElementById('res').textContent='This draft is too large for line-by-line comparison.';return}
+ const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=key(a[i])===key(b[j])?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ let i=0,j=0,out=[];
+ while(i<a.length||j<b.length){if(i<a.length&&j<b.length&&key(a[i])===key(b[j])){i++;j++}else if(j>=b.length||(i<a.length&&d[i+1][j]>=d[i][j+1]))out.push(`<span class="miss">missing  ${h(a[i++])}</span>`);else out.push(`<span class="extra">extra    ${h(b[j++])}</span>`)}
+ document.getElementById('res').innerHTML=`<h2>${d[0][0]} of ${a.length} reference lines match</h2><p>This compares text line by line. It does not compile or run your code.</p>${out.length?`<pre tabindex="0">${out.join('\n')}</pre>`:''}`;
 }
-async function copyCode(){
-  if(!currentCode)return;
-  try{await navigator.clipboard.writeText(currentCode);text(ui.status,"Copied original code.");}
-  catch{const t=document.createElement("textarea");t.value=currentCode;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch{}t.remove();text(ui.status,ok?"Copied original code.":"Copy unavailable. Select the code manually or open View raw.");}
+function act(ev){
+ const x=ev.target.closest('[data-t],[data-e],[data-v],#rnd,#ok,#cp,#home,#all,#lt,#pr,#rd,#peek,#cmp,#clr,#run,#stop,[data-th],[data-sy]');if(!x)return;
+ if(['pr','rd','peek','cmp','clr','run','stop'].includes(x.id))return practise(x);
+ if(x.id==='lt'){const p=document.getElementById('themes');p.hidden=!p.hidden;x.setAttribute('aria-expanded',!p.hidden);return}
+ if(x.dataset.v!==undefined){variant=Number(x.dataset.v);return browse(list,label,cur)}
+ if(x.dataset.th)return theme(x.dataset.th);
+ if(x.dataset.sy)return preset(x.dataset.sy);
+ if(!x.dataset.e&&x.id!=='ok'&&x.id!=='cp'){const a=x.id==='all'||x.dataset.t||x.id==='rnd';document.getElementById('home').setAttribute('aria-pressed',!a);document.getElementById('all').setAttribute('aria-pressed',!!a)}
+ if(x.id==='home'){q.value='';home()}
+ else if(x.id==='all')browse(E,'All problems')
+ else if(x.dataset.t){const t=T[x.dataset.t];browse(t.l,t.n)}
+ else if(x.dataset.e)browse(list,label,E.find(e=>e.id===x.dataset.e));
+ else if(x.id==='rnd'){const remaining=E.filter(e=>e.kind==='problem'&&!done[e.id]);const p=remaining.length?remaining:E.filter(e=>e.kind==='problem');const e=p[Math.random()*p.length|0];if(e)browse([e],'Recall the approach, then read',e)}
+ else if(x.id==='ok'){done[cur.id]=!done[cur.id];try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}browse(list,label,cur)}
+ else if(x.id==='cp')copyCode(x);
 }
-function theme(light){
-  document.documentElement.classList.toggle("light",light);text(ui.theme,light?"Dark mode":"Light mode");ui.theme.setAttribute("aria-label",light?"Switch to dark appearance":"Switch to light appearance");try{localStorage.setItem("dsa-reference-theme",light?"light":"dark")}catch{}
+async function copyCode(button){
+ try{await navigator.clipboard.writeText(ref());button.textContent='Copied';}
+ catch{const t=document.createElement('textarea');t.value=ref();t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();button.textContent=ok?'Copied':'Select the code to copy';}
 }
-ui.theme.addEventListener("click",()=>theme(!document.documentElement.classList.contains("light")));
-try{theme(localStorage.getItem("dsa-reference-theme")==="light")}catch{theme(false)}
-ui.copy.addEventListener("click",copyCode);
-for(const id of ["search","topic","kind"])ui[id].addEventListener(id==="search"?"input":"change",renderList);
-ui.clear.addEventListener("click",()=>{ui.search.value="";ui.topic.value="";ui.kind.value="";renderList()});
-async function init(){
-  try{
-    const res=await fetch(new URL("catalogue.json",root));if(!res.ok)throw new Error("Catalogue unavailable");
-    entries=(await res.json()).entries;
-    for(const topic of [...new Set(entries.map(e=>e.topic))].sort()){
-      const option=document.createElement("option");option.value=topic;text(option,topic);ui.topic.append(option);
-    }
-    renderList();
-  }catch(e){text(ui.count,"Unable to load catalogue");text(ui.status,"Open this page using a local web server, not a file:// URL.");}
+document.addEventListener('click',act);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='path'){e.preventDefault();act(e)}});
+q.oninput=()=>{const s=q.value.trim().toLowerCase();document.getElementById('home').setAttribute('aria-pressed',!s);document.getElementById('all').setAttribute('aria-pressed',!!s);s?browse(E.filter(e=>(e.title+' '+e.topic+' '+e.kind+' '+e.blocks.map(b=>b.code).join(' ')).toLowerCase().includes(s)),'Search results'):home()};
+const TH=[['purple','Purple','#a99bff'],['light','Light','#eceafa'],['oled','OLED black','#000'],['ocean','Ocean','#66c7f4'],['forest','Forest','#7fd99a'],['rose','Rose','#f59ac2']];
+const KEYS=[['tx','Plain text'],['kw','Keywords'],['ty','Types'],['fn','Functions'],['st','Strings'],['nu','Numbers'],['cm','Comments'],['pp','#include'],['bg','Background']];
+const SY={match:['Match app theme'],vs:['Dark+','#d4d4d4','#569cd6','#4ec9b0','#dcdcaa','#ce9178','#b5cea8','#6a9955','#c586c0','#1e1e1e'],dracula:['Dracula','#f8f8f2','#ff79c6','#8be9fd','#50fa7b','#f1fa8c','#bd93f9','#8b9bd0','#ff79c6','#282a36'],monokai:['Monokai','#f8f8f2','#f92672','#66d9ef','#a6e22e','#e6db74','#ae81ff','#9a9580','#f92672','#272822'],contrast:['High contrast','#ffffff','#ffd700','#00e5ff','#7cff6b','#ffab70','#ff9cf5','#b0b0b0','#ffd700','#000000']};
+let syn={p:'match',c:{}};try{syn=JSON.parse(localStorage.getItem('syn'))||syn}catch(e){}
+function paintSyn(){
+ const s=document.documentElement.style;KEYS.forEach(([k])=>syn.c[k]?s.setProperty('--s-'+k,syn.c[k]):s.removeProperty('--s-'+k));
+ try{localStorage.setItem('syn',JSON.stringify(syn))}catch(e){}
 }
-init();
+function preset(n){syn={p:n,c:{}};SY[n].slice(1).forEach((v,i)=>syn.c[KEYS[i][0]]=v);paintSyn();panel()}
+function panel(){
+ const css=getComputedStyle(document.documentElement),base={tx:'--t',kw:'--a',ty:'--a',pp:'--a',cm:'--m',bg:'--bg'};
+ const val=k=>{let v=syn.c[k]||css.getPropertyValue(base[k]||'--t').trim();return v.length===4?'#'+[...v.slice(1)].map(c=>c+c).join(''):v};
+ const n=document.documentElement.dataset.theme,box=document.getElementById('themes');
+ box.innerHTML=`<h2>App theme</h2><div class="cc">${TH.map(t=>`<button data-th="${t[0]}" aria-pressed="${t[0]===n}"><span class="sw" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</div><h2>Code theme</h2><div class="cc">${Object.entries(SY).map(([k,v])=>`<button data-sy="${k}" aria-pressed="${syn.p===k}">${v[0]}</button>`).join('')}</div><h2>Your own code colours</h2><div class="cc">${KEYS.map(([k,l])=>`<label><input type="color" data-k="${k}" value="${val(k)}">${l}</label>`).join('')}</div><pre>${hl('#include <vector>\n// preview\nint sum(vector<int>& a) {\n    string s = "total";\n    return a.size() + 42;\n}')}</pre>`;
+ box.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{syn.c[i.dataset.k]=i.value;syn.p='custom';paintSyn()});
+}
+function theme(n){
+ if(!TH.some(t=>t[0]===n))n='purple';
+ const r=document.documentElement;r.dataset.theme=n;r.classList.toggle('light',n==='light');
+ panel();
+ try{localStorage.setItem('theme',n)}catch(e){}
+}
+let saved='purple';try{saved=localStorage.getItem('theme')||saved}catch(e){}
+theme(saved);
+paintSyn();
+home();
+
