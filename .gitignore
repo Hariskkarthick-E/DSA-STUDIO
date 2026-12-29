@@ -1,0 +1,32 @@
+# Build outputs
+node_modules/
+dist/
+.svelte-kit/
+src-tauri/target/
+target/
+coverage/
+# Private owner inputs and import staging
+/private/
+/imports/
+/local-data/
+/upload/
+/backups/
+**/dsa_catalogue.json
+**/ExportBlock-*.zip
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite-wal
+**/*.sqlite-shm
+# Secrets and machine-local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.log
+.DS_Store
+Thumbs.db
