@@ -114,3 +114,28 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .history-page progress{display:block;accent-color:var(--k);width:100%;margin:4px 0 12px}
 .history-page pre{background:var(--w);color:var(--t);max-height:36vh}
 @media(max-width:900px){.history-grid{grid-template-columns:minmax(0,1fr)}}
+
+.activity-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+.activity-card,.topic-focus{min-width:0;background:var(--g);border:1px solid var(--l);padding:18px;border-radius:18px}
+.activity-card label,.goal-warning{font-size:14px;color:var(--m)}
+.activity-card select{min-height:34px;margin-left:6px}
+.goal-count{display:block;margin:18px 0 6px;color:var(--k);font-size:22px}
+.streaks{display:flex;gap:26px;margin:14px 0}
+.streaks>div{font-size:13px;color:var(--m)}
+.streaks strong{display:block;font-size:20px;color:var(--t)}
+.activity-calendar{display:grid;grid-template-columns:30px repeat(var(--weeks),minmax(0,1fr));gap:4px;max-width:620px;margin:16px auto 10px;align-items:center}
+.activity-calendar span{font-size:11px;color:var(--m)}
+.activity-calendar button,.heat-key i{display:block;padding:0;min-height:0;height:21px;border:1px solid var(--l);background:var(--l);border-radius:4px}
+.activity-calendar button[aria-pressed=true]{outline:2px solid var(--a);outline-offset:1px}
+#practice-activity [data-level="1"]{background:color-mix(in srgb,var(--k) 30%,var(--w))}
+#practice-activity [data-level="2"]{background:color-mix(in srgb,var(--k) 65%,var(--w))}
+#practice-activity [data-level="3"]{background:var(--k)}
+.heat-key{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.heat-key i{width:12px;height:12px}
+.day-detail{max-height:155px;overflow:auto}
+.day-detail p{margin:8px 0}
+.topic-focus{margin-top:16px}
+.topic-focus details{border-top:1px solid var(--l);margin-top:10px}
+.topic-focus p,.activity-card p{margin-bottom:0}
+@media(max-width:900px){.activity-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.activity-card,.topic-focus{padding:12px}.activity-calendar{gap:3px;grid-template-columns:25px repeat(var(--weeks),minmax(0,1fr))}.activity-calendar button{height:19px}}

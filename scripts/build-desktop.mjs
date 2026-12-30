@@ -34,7 +34,7 @@ await rm(staging, {recursive: true, force: true});
 await mkdir(staging, {recursive: true});
 try {
   // Explicit allowlist: never package the entire repository, local data or .git.
-  for (const path of ["index.html", "reference/index.html", "reference/app.js", "reference/catalogue.js", "reference/runner-ui.js", "reference/cases.js", "reference/history.js", "reference/judge.js", "reference/problem-cases.js", "reference/workspace.js", "reference/style.css", "reference/fonts/LICENSES.txt", "reference/fonts/nunito-latin.woff2", "reference/fonts/jetbrains-mono-latin.woff2"]) {
+  for (const path of ["index.html", "reference/index.html", "reference/app.js", "reference/catalogue.js", "reference/runner-ui.js", "reference/cases.js", "reference/history.js", "reference/activity.js", "reference/judge.js", "reference/problem-cases.js", "reference/workspace.js", "reference/style.css", "reference/fonts/LICENSES.txt", "reference/fonts/nunito-latin.woff2", "reference/fonts/jetbrains-mono-latin.woff2"]) {
     const to = resolve(staging, path); await mkdir(dirname(to), {recursive: true}); await writeFile(to,await trustedRead(resolve(root,path)));
   }
   const {build}=await import('esbuild');

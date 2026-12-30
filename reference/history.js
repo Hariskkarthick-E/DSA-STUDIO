@@ -1,3 +1,4 @@
+import {mountActivity} from './activity.js';
 const key='practice-history-v1';
 const labels={completed:'Completed',accepted:'Accepted',passed:'Passed',wrong:'Wrong answer',compile_error:'Compile error',runtime_error:'Runtime error',timed_out:'Timed out',output_limit:'Output limit',cancelled:'Stopped',compiler_missing:'Compiler missing',infrastructure_error:'Runner error'};
 const modes={run:'Run',custom:'My tests',single:'Single case',suite:'Full judge'};
@@ -57,6 +58,7 @@ export function showHistory(root,store,entries,resume){
  root.innerHTML=`<section class="p history-page">
  <div class="history-heading"><h1>Practice history</h1><button id="clear-log">Clear history</button></div>
  <p class="history-warning" role="status"></p>
+ <div id="practice-activity"></div>
  <div class="history-stats"></div>
  <div class="history-grid"><section><h2>Revision queue</h2><div id="reviews"></div>
  <details><summary>Progress by topic</summary><div id="topic-records"></div></details></section>
@@ -83,6 +85,7 @@ export function showHistory(root,store,entries,resume){
   add(button,'span',caption);
   button.onclick=()=>resume(e,row.variant);
  }
+ mountActivity(get('#practice-activity'),store.rows,entries,link);
  const reviews=get('#reviews');
  if(!plans.length)add(reviews,'p','Run the full judge on a problem to schedule a review.');
  for(const row of plans)link(reviews,row,row.level<0?'Retry':row.ready?'Due':new Date(row.due).toLocaleDateString());
@@ -92,7 +95,7 @@ export function showHistory(root,store,entries,resume){
   const label=add(get('#topic-records'),'label',topic+' · '+n+'/'+group.length);
   const bar=add(label,'progress','');bar.max=group.length;bar.value=n;
  }
- const select=get('select'),list=get('#attempts');
+ const select=get('select[aria-label="Filter attempts"]'),list=get('#attempts');
  function draw(){
   const mode=select.value;
   const filtered=store.rows.filter(r=>!mode||mode===r.mode||mode==='retry'&&retry.has(r.status)||mode==='tests'&&['custom','single'].includes(r.mode));
