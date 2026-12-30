@@ -11,8 +11,8 @@ max-and-min-k-window pattern-iv-longest-palindromic-subsequence-optimised n-quee
 pallindrome-partition-backtracking max-k-window-subarray-deque pattern-iii-edit-distance
 pattern-vi-partition-array-of-maximum`.split(/\s+/));
 export const difficulty=id=>easy.has(id)?'Easy':hard.has(id)?'Hard':'Medium';
-export function pickProblems(ids,level,count,random=Math.random){
- const pool=[...new Set(ids)].filter(id=>level==='Mixed'||difficulty(id)===level);
+export function pickProblems(ids,level,count,random=Math.random,rating=difficulty){
+ const pool=[...new Set(ids)].filter(id=>level==='Mixed'||rating(id)===level);
  if(!Number.isInteger(count)||count<1||count>pool.length)throw Error('Choose fewer rounds or another difficulty.');
  for(let i=0;i<count;i++){
   const j=i+Math.floor(random()*(pool.length-i));
@@ -49,11 +49,16 @@ export function advance(match,finish=false,now=Date.now()){
 
 export function interviewController(root,entries,profiles,open,busy,ready,dispose){
  const bank=new Map(entries.filter(e=>profiles.has(e.id)).map(e=>[e.id,e]));
+ const rating=id=>bank.get(id)?.difficulty||difficulty(id);
+ function refresh(all){
+  bank.clear();
+  for(const e of all)if(profiles.has(e.id))bank.set(e.id,e);
+ }
  const key='mock-interview-v1';
  let match=null,warning='';
  try{
   const saved=JSON.parse(localStorage.getItem(key));
-  if(saved&&Array.isArray(saved.rounds)&&saved.rounds.length&&saved.rounds.every(r=>bank.has(r.id))&&
+  if(saved&&Array.isArray(saved.rounds)&&saved.rounds.length&&saved.rounds.every(r=>bank.has(r.id)||(saved.index===saved.rounds.length&&r.snapshot))&&
     Number.isInteger(saved.index)&&saved.index>=0&&saved.index<=saved.rounds.length)match=saved;
  }catch{}
  function save(){
@@ -74,7 +79,7 @@ export function interviewController(root,entries,profiles,open,busy,ready,dispos
   const form=root.querySelector('form'),msg=root.querySelector('[role=status]');
   const {level,count,minutes}=form.elements;
   function update(){
-   const size=[...bank.keys()].filter(id=>level.value==='Mixed'||difficulty(id)===level.value).length;
+   const size=[...bank.keys()].filter(id=>level.value==='Mixed'||rating(id)===level.value).length;
    msg.textContent=ready?size+' available · '+Number(count.value)*Number(minutes.value)+' minutes maximum':'Open the desktop app with a C++ compiler to start.';
    form.querySelector('button').disabled=!ready||size<Number(count.value);
   }
@@ -83,7 +88,11 @@ export function interviewController(root,entries,profiles,open,busy,ready,dispos
    e.preventDefault();
    if(!ready||busy()){msg.textContent='Wait for the current run to finish.';return}
    if(match&&!confirm('Replace your previous interview report and drafts? Judge history will stay.'))return;
-   match=createMatch(pickProblems([...bank.keys()],level.value,Number(count.value)),Number(minutes.value));
+   match=createMatch(pickProblems([...bank.keys()],level.value,Number(count.value),Math.random,rating),Number(minutes.value));
+   for(const r of match.rounds){
+    const e=bank.get(r.id);
+    if(e.personal)r.snapshot={title:e.title,topic:e.topic,difficulty:e.difficulty,total:profiles.get(r.id).cases.length};
+   }
    save();show();
   };
  }
@@ -96,9 +105,9 @@ export function interviewController(root,entries,profiles,open,busy,ready,dispos
    <div class="mock-results"></div><p></p><button>New interview</button></section>`;
   const results=root.querySelector('.mock-results'),topics=new Set();
   for(const r of match.rounds){
-   const entry=bank.get(r.id),row=document.createElement('details');
+   const entry=r.snapshot||bank.get(r.id),row=document.createElement('details');
    const title=document.createElement('summary'),code=document.createElement('pre');
-   title.textContent=[entry.title,difficulty(r.id),r.status||'Not attempted',clockText(Math.floor((r.elapsed||0)/1000)),submissions(r.attempts),'Best '+r.best+'/'+profiles.get(r.id).cases.length+' cases'].join(' · ');
+   title.textContent=[entry.title,entry.difficulty||rating(r.id),r.status||'Not attempted',clockText(Math.floor((r.elapsed||0)/1000)),submissions(r.attempts),'Best '+r.best+'/'+(entry.total??profiles.get(r.id).cases.length)+' cases'].join(' · ');
    code.textContent=r.acceptedCode||r.draft||'No draft';
    row.append(title,code);results.append(row);
    if(r.status!=='Solved')topics.add(entry.topic);
@@ -126,7 +135,7 @@ export function interviewController(root,entries,profiles,open,busy,ready,dispos
   function update(){
    if(!box.isConnected)return;
    const left=Math.max(0,Math.ceil((deadline(match)-Date.now())/1000));
-   box.querySelector('strong').textContent='Round '+(match.index+1)+' / '+match.rounds.length+' · '+difficulty(r.id)+' · '+(r.status||(left?clockText(left)+' left':'Time up'));
+   box.querySelector('strong').textContent='Round '+(match.index+1)+' / '+match.rounds.length+' · '+rating(r.id)+' · '+(r.status||(left?clockText(left)+' left':'Time up'));
    next.textContent=allowed()?'Skip round':match.index+1===match.rounds.length?'View report':'Next round';
    finish.hidden=match.index+1===match.rounds.length&&!allowed();
    next.disabled=finish.disabled=busy();
@@ -142,5 +151,5 @@ export function interviewController(root,entries,profiles,open,busy,ready,dispos
   const timer=setInterval(update,500);update();
   return {round:r,allowed,edit(value){r.draft=value;save()},record(attempt,at){score(match,attempt,at);save();update()},dispose(){clearInterval(timer)}};
  }
- return {show,mount};
+ return {show,mount,refresh,uses:id=>match&&match.index<match.rounds.length&&match.rounds.some(r=>r.id===id)};
 }

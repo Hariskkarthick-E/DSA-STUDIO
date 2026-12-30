@@ -50,7 +50,8 @@ export function historyStore(entries){
 
 export function showHistory(root,store,entries,resume){
  const index=new Map(entries.map(e=>[e.id,e]));
- const plans=reviewPlan(store.rows);
+ const visible=store.rows.filter(r=>index.has(r.id));
+ const plans=reviewPlan(visible);
  const due=plans.filter(p=>p.ready);
  const solved=plans.filter(p=>p.status==='accepted');
  const problems=entries.filter(e=>e.kind==='problem');
@@ -75,7 +76,7 @@ export function showHistory(root,store,entries,resume){
   if(!confirm('Clear practice history, saved submissions and revision dates? Your drafts, cases and Revised marks will stay.'))return;
   store.clear();showHistory(root,store,entries,resume);
  };
- for(const [value,title] of [[store.rows.length,'Saved attempts'],[problems.filter(e=>solvedIds.has(e.id)).length+' / '+problems.length,'Problems passing full judge'],[due.length,'Ready to revisit']]){
+ for(const [value,title] of [[visible.length,'Saved attempts'],[problems.filter(e=>solvedIds.has(e.id)).length+' / '+problems.length,'Problems passing full judge'],[due.length,'Ready to revisit']]){
   const stat=add(get('.history-stats'),'div','');add(stat,'strong',value);add(stat,'span',title);
  }
  function link(parent,row,caption){
@@ -98,7 +99,7 @@ export function showHistory(root,store,entries,resume){
  const select=get('select[aria-label="Filter attempts"]'),list=get('#attempts');
  function draw(){
   const mode=select.value;
-  const filtered=store.rows.filter(r=>!mode||mode===r.mode||mode==='retry'&&retry.has(r.status)||mode==='tests'&&['custom','single'].includes(r.mode));
+  const filtered=visible.filter(r=>!mode||mode===r.mode||mode==='retry'&&retry.has(r.status)||mode==='tests'&&['custom','single'].includes(r.mode));
   list.replaceChildren();
   if(!filtered.length)add(list,'p',store.rows.length?'No matching attempts.':'Run code or judge a solution to save your first attempt.');
   let count=0;

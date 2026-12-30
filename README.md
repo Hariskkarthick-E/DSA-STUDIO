@@ -172,3 +172,12 @@ Open **Analytics** in the header. Select 7, 30 or 90 local calendar days to chan
 - **Today’s targets** prioritize retries, then due reviews, then new work from topics with more misses. Analytics counts distinct problems passed today. History shares the goal size and counts problems attempted.
 
 All metrics use the local history of up to 500 attempts. Clearing History clears the dashboard data.
+
+### Phase 9 — My problems
+
+Open **My problems → New problem**. Enter a title, topic, difficulty and statement. Save your own C++ approaches with separate names, time and space complexity, and notes. Switch approaches on the reading page. Each saved approach keeps its position so existing typing drafts keep pointing to the same version.
+
+- Without cases, a reference can be a snippet. It appears in the catalogue, search and typing editor.
+- Add one or more input and expected stdout pairs to enable judging, Practice, Analytics and Mock Interview. The judge runs a complete C++ program with main() against these cases. All approaches use the same tests. A final newline is optional. Other spaces matter. Use **Verify solution** to check your draft.
+- Select **Edit problem** to make changes. Archive removes a problem from active lists. Restore brings it back with its saved drafts and retained history. Existing results describe the tests at submission time. Finish an active interview before changing a problem in it.
+- The personal collection lives in local storage on this device. It is separate from the GitHub references. Under **Backup and restore**, choose **Export JSON**, copy the selected text and save it to a file. To restore, paste it and choose **Import JSON**. Existing IDs are skipped. Backups contain personal problems, approaches and cases, including archived entries. Drafts and history stay separate. Only run code you trust.

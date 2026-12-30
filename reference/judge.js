@@ -225,12 +225,12 @@ export function mountJudge(profile,start,custom,source,variant=0,mock=false){
   };
   return copy;
  }
- if(source!==null&&(profile.hint||variant)){
+ if(!profile.personal&&source!==null&&(profile.hint||variant)){
   const hint=document.createElement('p');
   hint.textContent=variant?'Use the input and output contract from version 1. This alternate reference may need adapting.':profile.hint;
   samples.append(hint);
  }
- if(source!==null&&!variant)samples.append(copyButton(profile.hint?'Copy reference draft':'Copy test code',testDraft(profile,source)));
+ if(source!==null&&(!variant||profile.personal))samples.append(copyButton(profile.hint?'Copy reference draft':'Copy test code',testDraft(profile,source)));
  for(const [index,item] of profile.cases.entries()){
   const row=document.createElement('div'),example=document.createElement('pre');
   row.className='judge-example';

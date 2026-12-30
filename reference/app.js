@@ -1,3 +1,4 @@
+import {personalStore,registerPersonal,showPersonal} from './personal.js';
 import {showAnalytics} from './analytics.js';
 import {interviewController} from './interview.js';
 import {mountPractice} from './practice.js';
@@ -9,7 +10,7 @@ import {mountCases,checkCases} from './cases.js';
 import {mountWorkspace, readPreferences} from './workspace.js';
 let editor,workspace,applyDiagnostics,pendingDiagnostics=[];
 let session=null;
-function disposeEditor(){document.getElementById("analytics").setAttribute("aria-pressed","false");document.getElementById("mock").setAttribute("aria-pressed","false");session?.dispose();session=null;document.getElementById("practice").setAttribute("aria-pressed","false");workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
+function disposeEditor(){document.getElementById("personal").setAttribute("aria-pressed","false");document.getElementById("analytics").setAttribute("aria-pressed","false");document.getElementById("mock").setAttribute("aria-pressed","false");session?.dispose();session=null;document.getElementById("practice").setAttribute("aria-pressed","false");workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
 import {loadCatalogue} from './catalogue.js';
 import {formatRunResult,renderReport} from './runner-ui.js';
 const m=document.getElementById('m'),q=document.getElementById('q');
@@ -22,7 +23,10 @@ catch(error) {
   const message=document.createElement('p');message.textContent=String(error.message||error)+' Serve the repository root with a local HTTP server and reload.';
   panel.append(title,message);m.append(panel);throw error;
 }
-const log=historyStore(E);
+const builtins=E;
+const personal=personalStore();
+E=[...builtins,...registerPersonal(personal.entries,profiles)];
+const log=historyStore([...builtins,...personal.entries]);
 const historyButton=document.getElementById('history');
 function historyPage(){
  disposeEditor();q.value='';
@@ -59,12 +63,13 @@ function renderRunState(){
   ? activeRun.stopping?'Stopping compilation or execution…':activeRun.key===key?'Compiling and running…':'Another practice run is active. Stop it before starting a new run.'
   : runReports.get(key)||nativeMessage());
 }
-const T=[...new Set(E.map(e=>e.topic))].map(n=>({n,l:E.filter(e=>e.topic===n)}));
+const topics=()=>[...new Set(E.map(e=>e.topic))].map(n=>({n,l:E.filter(e=>e.topic===n)}));
+let T=topics();
 const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const count=l=>l.filter(e=>done[e.id]).length;
 let list=[],cur,label='',variant=0;
 const draftKey=()=> (session?.round?'mock:':session?'practice:':'draft:')+cur.id+(variant?':'+variant:'');
-const versions=()=>cur.blocks.length>1?'<div class="versions" aria-label="Code versions">'+cur.blocks.map((b,i)=>'<button data-v="'+i+'" aria-pressed="'+(i===variant)+'">Version '+(i+1)+' · '+h(b.language)+'</button>').join('')+'</div>':'';
+const versions=()=>cur.blocks.length>1?'<div class="versions" aria-label="Code versions">'+cur.blocks.map((b,i)=>'<button data-v="'+i+'" aria-pressed="'+(i===variant)+'">Version '+(i+1)+' · '+h(b.name||b.language)+'</button>').join('')+'</div>':'';
 const hl=c=>c.split(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:alignas|auto|bool|break|case|catch|char|class|const|constexpr|continue|default|delete|do|double|else|enum|false|float|for|friend|if|inline|int|long|namespace|new|nullptr|operator|private|protected|public|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typename|union|unsigned|using|virtual|void|while)\b|#\s*\w+|\b\d+\b|\b(?:vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph)\b|\b[A-Za-z_]\w*(?=\s*\())/).map((p,i)=>i%2?`<span class="${/^\/[\/*]/.test(p)?'cm':/^["']/.test(p)?'st':p[0]==='#'?'pp':/^\d/.test(p)?'nu':/^(vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph|int|bool|char|double|float|long|void|auto|short|unsigned|signed)$/.test(p)?'ty':/^(if|for|while|switch|return|sizeof|catch)$/.test(p)||/^(class|public|private|protected|const|else|new|delete|true|false|this|struct|static|break|continue|namespace|using|nullptr|alignas|case|constexpr|default|do|enum|friend|inline|operator|template|throw|try|typedef|typename|union|virtual)$/.test(p)?'kw':'fn'}">${h(p)}</span>`:h(p)).join('');
 function home(){
  historyButton.setAttribute("aria-pressed","false");
@@ -93,12 +98,31 @@ function wheel(){
  svg.addEventListener('click',e=>{if(moved>4)e.stopPropagation();moved=0});
  (function tick(){if(!w.isConnected)return;if(!down){if(calm.matches)v=0;else{a+=v+(over?0:.06);v*=.95}}w.style.transform=`rotate(${a}deg)`;requestAnimationFrame(tick)})();
 }
+const personalButton=document.getElementById('personal');
+function manage(entry){
+ disposeEditor();q.value='';
+ for(const id of ['home','all','history'])document.getElementById(id).setAttribute('aria-pressed','false');
+ personalButton.setAttribute('aria-pressed','true');
+ showPersonal(m,personal,T.map(t=>t.n),()=>{
+  E=[...builtins,...registerPersonal(personal.entries,profiles)];
+  T=topics();interview.refresh(E);
+ },e=>{variant=0;browse(E.filter(x=>x.personal),'My problems',e)},
+ id=>!!activeRun||interview.uses(id),entry);
+}
+personalButton.onclick=()=>manage();
+function problemInfo(){
+ if(!cur.personal)return '';
+ const b=cur.blocks[variant];
+ return `<button id="edit-own">Edit problem</button> <strong>${h(cur.difficulty)}</strong> · ${cur.cases.length} tests
+ <p class="own-text">${h(cur.statement)}</p><h2>${h(b.name)}</h2><p>Time ${h(b.time||'—')} · Space ${h(b.space||'—')}</p><p class="own-text">${h(b.notes)}</p>`;
+}
 function browse(l,name,pick){
  historyButton.setAttribute("aria-pressed","false");
  disposeEditor();
  const next=pick||l[0];if(next!==cur)variant=0;list=l;label=name;cur=next;
  m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2>${name==='All problems'?'<div class="versions"><button id="judge-list">Judge ready · '+profiles.size+'</button><button id="trace-list">Dry runs · '+traces.size+'</button></div>':''}<div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${name==='Judge ready'?(profiles.get(e.id)?.program?'Program':'Method')+' ':''}${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
- <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button>${traceButton()}</p>${versions()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
+ <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button>${traceButton()}</p>${versions()}${problemInfo()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
+ if(cur?.personal)document.getElementById('edit-own').onclick=()=>manage(cur);
  if(pick&&innerWidth<=900)m.firstElementChild.lastElementChild.scrollIntoView();
 }
 const ref=()=>cur.blocks[variant].code;
@@ -183,6 +207,10 @@ function practise(x){
   session=mountPractice($('typing-panel'),cur,profile,Number($('duration').value),showReference);
   runReports.delete(draftKey());
  }else showReference();
+ if(cur.personal){
+  const prompt=document.createElement('p');prompt.className='own-text';prompt.textContent=cur.statement;
+  $('typing-panel').prepend(prompt);
+ }
  let v='';if(mock)v=session.round.draft;else try{v=localStorage.getItem(draftKey())||''}catch(e){}
  if(challenge&&!mock&&v.trim())session.resumed=true;
  const t=$('ta'),p=$('mir');let esc=false;
@@ -300,7 +328,7 @@ async function copyCode(button){
 }
 document.addEventListener('click',act);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='path'){e.preventDefault();act(e)}});
-q.oninput=()=>{const s=q.value.trim().toLowerCase();document.getElementById('home').setAttribute('aria-pressed',!s);document.getElementById('all').setAttribute('aria-pressed',!!s);s?browse(E.filter(e=>(e.title+' '+e.topic+' '+e.kind+' '+e.blocks.map(b=>b.code).join(' ')).toLowerCase().includes(s)),'Search results'):home()};
+q.oninput=()=>{const s=q.value.trim().toLowerCase();document.getElementById('home').setAttribute('aria-pressed',!s);document.getElementById('all').setAttribute('aria-pressed',!!s);s?browse(E.filter(e=>(e.title+' '+e.topic+' '+e.kind+' '+(e.statement||'')+' '+(e.difficulty||'')+' '+e.blocks.map(b=>(b.name||'')+' '+b.code).join(' ')).toLowerCase().includes(s)),'Search results'):home()};
 const TH=[['purple','Purple','#a99bff'],['light','Light','#eceafa'],['oled','OLED black','#000'],['ocean','Ocean','#66c7f4'],['forest','Forest','#7fd99a'],['rose','Rose','#f59ac2']];
 const KEYS=[['tx','Plain text'],['kw','Keywords'],['ty','Types'],['fn','Functions'],['st','Strings'],['nu','Numbers'],['cm','Comments'],['pp','#include'],['bg','Background']];
 const SY={match:['Match app theme'],vs:['Dark+','#d4d4d4','#569cd6','#4ec9b0','#dcdcaa','#ce9178','#b5cea8','#6a9955','#c586c0','#1e1e1e'],dracula:['Dracula','#f8f8f2','#ff79c6','#8be9fd','#50fa7b','#f1fa8c','#bd93f9','#8b9bd0','#ff79c6','#282a36'],monokai:['Monokai','#f8f8f2','#f92672','#66d9ef','#a6e22e','#e6db74','#ae81ff','#9a9580','#f92672','#272822'],contrast:['High contrast','#ffffff','#ffd700','#00e5ff','#7cff6b','#ffab70','#ff9cf5','#b0b0b0','#ffd700','#000000']};
