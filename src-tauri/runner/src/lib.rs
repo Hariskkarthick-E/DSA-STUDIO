@@ -1,3 +1,4 @@
+pub mod debug;
 pub mod assist;
 mod process_tree;
 

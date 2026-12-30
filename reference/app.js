@@ -1,3 +1,4 @@
+import {openDebugger} from './debugger.js';
 import {openBackup} from './backup.js';
 import {openNotebook,failedExample} from './notebook.js';
 import {personalStore,registerPersonal,showPersonal} from './personal.js';
@@ -228,6 +229,17 @@ function practise(x){
  const custom=mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items),
    profile&&!profile.program?items=>run(items,profile):null);
  if(!mock){
+  const debug=document.createElement('button');
+  debug.id='debug-draft';debug.textContent='Debug';
+  debug.onclick=()=>{
+   if(activeRun){$('out').textContent='Stop the current run before starting a debug session.';return}
+   const prefs=workspace.preferences;
+   openDebugger(nativeStatus?.engineReady?nativeApi:null,{
+    code:t.value,input:$('in').value,standard:$('std').value,
+    compilerPreference:prefs.compiler,timeoutMs:prefs.seconds*1000
+   },hl);
+  };
+  $('stop').after(debug);
   const notes=document.createElement('button'),failed=document.createElement('button');
   notes.id='editor-notes';notes.textContent=challenge?'Add note':'Notes & mistakes';
   failed.id='failed-note';failed.textContent='Log failed case';failed.hidden=true;

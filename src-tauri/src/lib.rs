@@ -1,3 +1,4 @@
+use san_dsa_runner::debug::{Debugger, Snapshot};
 use san_dsa_runner::{Coordinator, RunResult};
 use serde::Serialize;
 use san_dsa_runner::assist::{self,Assistant};
@@ -83,12 +84,36 @@ async fn editor_assist(
     }).await.map_err(|e| format!("Editor worker failed: {e}"))?
 }
 
+
+#[tauri::command]
+async fn debug_start(
+    code: String, input: String, standard: String, compiler_preference: String,
+    timeout_ms: u64, lines: Vec<u32>, runner: tauri::State<'_, Coordinator>,
+    debugger: tauri::State<'_, Arc<Debugger>>,
+) -> Result<Snapshot, String> {
+    let lease = runner.begin()?;
+    let service = Arc::clone(debugger.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        service.start(lease, code, input, standard, compiler_preference, timeout_ms, lines)
+    }).await.map_err(|e| format!("Debugger worker failed: {e}"))?
+}
+
+#[tauri::command]
+async fn debug_step(
+    action: String, lines: Vec<u32>, debugger: tauri::State<'_, Arc<Debugger>>,
+) -> Result<Snapshot, String> {
+    let service = Arc::clone(debugger.inner());
+    tauri::async_runtime::spawn_blocking(move || service.step(action, lines))
+        .await.map_err(|e| format!("Debugger worker failed: {e}"))?
+}
+
 pub fn run() {
     tauri::Builder::default()
         .manage(Coordinator::default())
+        .manage(Arc::new(Debugger::default()))
         .manage(AnalysisState::default())
         .manage(Arc::new(Assistant::default()))
-        .invoke_handler(tauri::generate_handler![desktop_status, run_code, stop_run, check_syntax, editor_assist])
+        .invoke_handler(tauri::generate_handler![desktop_status, run_code, stop_run, debug_start, debug_step, check_syntax, editor_assist])
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 window.state::<Coordinator>().stop();

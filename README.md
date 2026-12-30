@@ -202,3 +202,38 @@ The file covers personal and archived problems, approaches, saved typing and Pra
 To restore, first export the current workspace if you want to keep it. Choose a trusted complete backup file, review the counts and changes, acknowledge replacement and select **Replace data and reload**. Missing records are removed. One storage record can contain multiple items, such as the entire notebook. The separate **My problems** import still adds only missing personal problems.
 
 The app checks the file version, SHA-256 checksum, record formats and problem references before restore. A checksum detects accidental changes and cannot establish who created a file. Changes since preview cancel the restore. On a write failure the app attempts to roll back to the previous data. Keep the file until you verify the restored workspace.
+
+### Phase 12 — Debug a C++ draft
+
+Use the desktop editor in **Practise typing** or **Practice**. Install GDB from the same MinGW toolchain as g++, put its bin directory on PATH and restart Studio. In PowerShell, verify the setup with:
+
+```powershell
+g++ --version
+gdb --version
+.\scripts\test-debugger.ps1
+```
+
+The script compiles an isolated factorial example and checks the initial stop, line breakpoints, stepping, recursive arguments, call stack, final output and release of the runner. You can run the test directly with `cargo test --locked --manifest-path src-tauri/runner/Cargo.toml live_recursive_debug -- --ignored --nocapture`.
+
+1. Enter a complete C++ program with main() in the editor. Put `4` in **Input** for the sample below. Debug uses your current draft and input, independently of the reference and judge wrappers.
+2. Select **Debug** beside Stop. Click line 3 in the gutter, then **Start**. GDB stops at main. Choose **Continue** to reach the first recursive call with n = 4.
+3. Use **Step over** to execute the current line, **Step into** to enter a call, **Step out** to finish the current function, or **Continue** to reach another breakpoint or exit. If you enter library code, use Step out. A highlighted line has yet to execute. Variables can contain uninitialized values before assignment.
+4. Clear breakpoints and continue to see `24`. Output can remain buffered until program exit. Closing the dialog or pressing Stop ends the session. Reopen Debug to load edits.
+
+```cpp
+#include <iostream>
+int rec(int n) {
+    if (n <= 1) return 1;
+    return n * rec(n - 1);
+}
+int main() {
+    int n = 0;
+    std::cin >> n;
+    int answer = rec(n);
+    std::cout << answer;
+}
+```
+
+GDB can move a requested breakpoint to the nearest executable line. Inspect **Debugger messages and resolved breakpoints** for the actual stops. Changes apply on the next action. Up to 64 breakpoints and 32 stack frames are supported. Locals and arguments refresh at stops. Type formatting depends on GDB and the compiler. The debugger uses a temporary C++ header to redirect standard streams, debug symbols, no optimization, the selected language standard and compiler, a 30-second build limit and the workspace execution limit per action. Pauses expire after 20 minutes. Increase the execution limit if GDB startup takes too long.
+
+Only debug trusted code. Debugging runs programs with local user permissions. The debugger shares the runner with normal execution and is unavailable in mock interviews and browser-only previews. It does not grade submissions or add them to practice history.
