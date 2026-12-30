@@ -125,7 +125,7 @@ export function showPersonal(root,store,topics,changed,open,locked,edit=null){
    for(const input of box.querySelectorAll('[name]'))input.value=values?.[input.name]??'';
    if(removable){
     const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
-    remove.onclick=()=>{box.remove();dirty=true};box.append(remove);
+    remove.onclick=()=>{box.remove();dirty=true;f.dataset.dirty="yes"};box.append(remove);
    }
    f.querySelector(group).append(box);return box;
   }
@@ -136,9 +136,9 @@ export function showPersonal(root,store,topics,changed,open,locked,edit=null){
   const example=c=>add('.examples',c,`<div class="two"><label>Input<textarea name="input" rows="3"></textarea></label><label>Expected stdout<textarea name="expected" rows="3"></textarea></label></div>`,true);
   for(const b of entry?.blocks||[null])approach(b);
   for(const c of entry?.cases||[])example(c);
-  f.oninput=()=>{dirty=true};
-  f.querySelector('.more-code').onclick=()=>{dirty=true;approach().querySelector('input').focus()};
-  f.querySelector('.more-test').onclick=()=>{dirty=true;example().querySelector('textarea').focus()};
+  f.oninput=()=>{dirty=true;f.dataset.dirty='yes'};
+  f.querySelector('.more-code').onclick=()=>{dirty=true;f.dataset.dirty="yes";approach().querySelector('input').focus()};
+  f.querySelector('.more-test').onclick=()=>{dirty=true;f.dataset.dirty="yes";example().querySelector('textarea').focus()};
   function persist(raw){
    try{
     if(locked(raw.id))throw Error('Finish the current run or interview using this problem before editing it.');

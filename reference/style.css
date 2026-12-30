@@ -227,3 +227,8 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .notebook label{margin-bottom:12px;display:block}
 .notebook textarea{resize:vertical;min-width:0;font:inherit}
 .notebook .example-fields textarea{font:14px monospace}
+.backup table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.backup td,.backup th{padding:7px 4px;text-align:right;border-bottom:1px solid var(--l)}
+.backup td:first-child,.backup th:first-child{text-align:left}
+.backup input[type=file]{max-width:100%}
+.backup [role=status]{color:var(--o)}

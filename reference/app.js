@@ -1,3 +1,4 @@
+import {openBackup} from './backup.js';
 import {openNotebook,failedExample} from './notebook.js';
 import {personalStore,registerPersonal,showPersonal} from './personal.js';
 import {showAnalytics} from './analytics.js';
@@ -363,7 +364,8 @@ function panel(){
  const css=getComputedStyle(document.documentElement),base={tx:'--t',kw:'--a',ty:'--a',pp:'--a',cm:'--m',bg:'--bg'};
  const val=k=>{let v=syn.c[k]||css.getPropertyValue(base[k]||'--t').trim();return v.length===4?'#'+[...v.slice(1)].map(c=>c+c).join(''):v};
  const n=document.documentElement.dataset.theme,box=document.getElementById('themes');
- box.innerHTML=`<h2>App theme</h2><div class="cc">${TH.map(t=>`<button data-th="${t[0]}" aria-pressed="${t[0]===n}"><span class="sw" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</div><h2>Code theme</h2><div class="cc">${Object.entries(SY).map(([k,v])=>`<button data-sy="${k}" aria-pressed="${syn.p===k}">${v[0]}</button>`).join('')}</div><h2>Your own code colours</h2><div class="cc">${KEYS.map(([k,l])=>`<label><input type="color" data-k="${k}" value="${val(k)}">${l}</label>`).join('')}</div><pre>${hl('#include <vector>\n// preview\nint sum(vector<int>& a) {\n    string s = "total";\n    return a.size() + 42;\n}')}</pre>`;
+ box.innerHTML=`<button id="backup-all">Backup &amp; restore</button><h2>App theme</h2><div class="cc">${TH.map(t=>`<button data-th="${t[0]}" aria-pressed="${t[0]===n}"><span class="sw" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</div><h2>Code theme</h2><div class="cc">${Object.entries(SY).map(([k,v])=>`<button data-sy="${k}" aria-pressed="${syn.p===k}">${v[0]}</button>`).join('')}</div><h2>Your own code colours</h2><div class="cc">${KEYS.map(([k,l])=>`<label><input type="color" data-k="${k}" value="${val(k)}">${l}</label>`).join('')}</div><pre>${hl('#include <vector>\n// preview\nint sum(vector<int>& a) {\n    string s = "total";\n    return a.size() + 42;\n}')}</pre>`;
+ box.querySelector('#backup-all').onclick=()=>openBackup(builtins,profiles,()=>activeRun||m.querySelector('.manager form[data-dirty]'));
  box.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{syn.c[i.dataset.k]=i.value;syn.p='custom';paintSyn()});
 }
 function theme(n){

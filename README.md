@@ -192,3 +192,13 @@ Open **Problems → Notes & mistakes** above the problem list to search the note
 - During hidden-reference Practice, **Add note** lets you write without viewing earlier entries. End the attempt and show the reference to review them. The mock interview editor has no notebook controls.
 
 Notes stay in local storage on this device, separately from submissions and personal problem backups. Clearing History keeps them. Archived personal problems hide their notes until restored.
+
+### Phase 11 — Complete backup and restore
+
+Go to **Control center → Backup & restore → Save backup file**. Keep the dated JSON file private. It contains plain-text code and notes. No account or network upload is required.
+
+The file covers personal and archived problems, approaches, saved typing and Practice drafts, custom test cases, notes, mistake status, retained submission history, revision marks, daily goal, the latest mock interview, themes, workspace settings and clangd preference. Analytics and the revision queue are recalculated from up to 500 saved attempts. The file excludes unsaved forms, temporary runner output, installed compilers and built-in references. Use a compatible DSA Studio catalogue. Restoring an active interview preserves its original clock.
+
+To restore, first export the current workspace if you want to keep it. Choose a trusted complete backup file, review the counts and changes, acknowledge replacement and select **Replace data and reload**. Missing records are removed. One storage record can contain multiple items, such as the entire notebook. The separate **My problems** import still adds only missing personal problems.
+
+The app checks the file version, SHA-256 checksum, record formats and problem references before restore. A checksum detects accidental changes and cannot establish who created a file. Changes since preview cancel the restore. On a write failure the app attempts to roll back to the previous data. Keep the file until you verify the restored workspace.

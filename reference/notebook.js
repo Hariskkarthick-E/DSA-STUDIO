@@ -1,6 +1,6 @@
 const key='studio-notebook-v1';
 const kinds=['Logic mistake','Failed approach','Edge case','Lesson learned','Note'];
-function validate(row){
+export function validateNote(row){
  if(!row||typeof row.id!=='string'||typeof row.problem!=='string'||!Number.isInteger(row.variant)||row.variant<0||
     !kinds.includes(row.kind)||typeof row.resolved!=='boolean'||!Number.isFinite(row.at)||
     ['body','lesson','input','expected','actual'].some(k=>typeof row[k]!=='string')||typeof row.example!=='boolean')
@@ -13,7 +13,7 @@ export function notebookStore(storage){
  let rows=[],original=null,warning='';
  try{
   storage??=localStorage;original=storage.getItem(key);
-  if(original!==null)rows=JSON.parse(original).map(validate);
+  if(original!==null)rows=JSON.parse(original).map(validateNote);
  }catch{warning='Cannot read your notebook. Saving is disabled to protect the original data.'}
  function commit(next){
   if(warning)throw Error(warning);
@@ -25,7 +25,7 @@ export function notebookStore(storage){
  return {
   get rows(){return rows},warning,
   save(value){
-   const row=validate({...value,at:Date.now()});
+   const row=validateNote({...value,at:Date.now()});
    commit([row,...rows.filter(item=>item.id!==row.id)]);
   },
   remove(id){commit(rows.filter(item=>item.id!==id))}

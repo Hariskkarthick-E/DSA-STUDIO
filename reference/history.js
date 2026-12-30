@@ -32,12 +32,15 @@ export function compact(rows){
   return row;
  });
 }
+export function validAttempt(r,index){
+ return r&&Number.isFinite(r.at)&&Number.isInteger(r.variant)&&index.get(r.id)?.blocks[r.variant]&&Object.hasOwn(labels,r.status)&&Object.hasOwn(modes,r.mode);
+}
 export function historyStore(entries){
  const index=new Map(entries.map(e=>[e.id,e]));
  let rows=[],warning='';
  try{
   const saved=JSON.parse(localStorage.getItem(key)||'[]');
-  rows=compact(saved.filter(r=>r&&Number.isFinite(r.at)&&Number.isInteger(r.variant)&&index.get(r.id)?.blocks[r.variant]&&Object.hasOwn(labels,r.status)&&Object.hasOwn(modes,r.mode)));
+  rows=compact(saved.filter(r=>validAttempt(r,index)));
  }catch{warning='Saved history could not be loaded.'}
  function save(){
   try{localStorage.setItem(key,JSON.stringify(rows));warning=''}
