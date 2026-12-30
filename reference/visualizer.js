@@ -1,3 +1,4 @@
+import {drawStructure} from './structure-view.js';
 import {traces,traceInput,instrument,decodeTrace} from './trace.js';
 import {formatRunResult} from './runner-ui.js';
 
@@ -19,7 +20,7 @@ export function openTrace(entry,run,stop,highlight,available){
  const $=s=>dialog.querySelector(s),input=$('form input'),status=$('.trace-status'),record=$('.record'),body=$('.trace-body');
  let timer,frames=[],pos=0,busy=false;
  $('#trace-title').textContent=title+' · Dry run';
- $('.trace-help').textContent=(id==='gcd'?'Enter two nonnegative integers.':'Enter 1–20 values without a size prefix.')+' Uses the saved reference with tracing added. Your editor draft stays unchanged.';
+ $('.trace-help').textContent=(spec.help||(id==='gcd'?'Enter two nonnegative integers.':'Enter 1–20 values without a size prefix.'))+' Uses the saved reference with tracing added. Your editor draft stays unchanged.';
  input.value=spec.sample;
  if(!available){record.disabled=true;status.textContent='Open the desktop app with a C++ compiler to record a trace.'}
  const lines=block.code.trimEnd().split('\n').map((text,i)=>{
@@ -47,7 +48,9 @@ export function openTrace(entry,run,stop,highlight,available){
   $('.action').textContent='Line '+f.line+' · '+f.action;
   const vars=Object.entries(f.vars);
   const markers=vars.filter(([key])=>['left','right','i','j','min','pi'].includes(key));
-  $('.values').replaceChildren();cells($('.values'),id==='gcd'?'Operands':'arr',f.values,markers);
+  $('.values').replaceChildren();
+  if(spec.kind)drawStructure($('.values'),spec.kind,f,frames.at(-1));
+  else cells($('.values'),id==='gcd'?'Operands':'arr',f.values,markers);
   $('.vars').replaceChildren();
   for(const [key,value] of vars){
    const el=document.createElement('span');el.textContent=key+' = '+value;
@@ -56,8 +59,9 @@ export function openTrace(entry,run,stop,highlight,available){
   }
   const extra=$('.extra-data');extra.replaceChildren();
   if(spec.stack){cells(extra,'ans',f.answer);cells(extra,'Stack indices · top at right',f.stack)}
-  if(last){
-   pause();const result=document.createElement('strong');
+  if(last)pause();
+  if(last&&(!spec.kind||spec.kind==='list')){
+   const result=document.createElement('strong');
    result.textContent='Result · '+(spec.output?f.vars[spec.output]:(spec.stack?f.answer:f.values).join(' '));extra.append(result);
   }
   const source=$('.source'),current=lines[f.line-1];

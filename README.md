@@ -108,4 +108,16 @@ Use 1–20 integers in the range −1,000,000 to 1,000,000 separated by spaces o
 
 Trace C++ compiles a temporary copy of your saved reference with input handling and selected state snapshots. It uses the existing local runner and workspace compiler settings. This is a reference walkthrough, not a debugger for arbitrary drafts. The recorded steps highlight selected source lines. Play, pause, step backward or forward, drag the timeline, or change playback speed without recompiling. Trace sessions do not affect drafts, judging, history or streaks.
 
-The probes are pinned to the corresponding reference hashes. Update line mappings and hashes together when changing these references. With g++ available, set `$env:TEST_TRACE = "1"` in PowerShell and run `npm test` to exercise the six C++ traces.
+The probes are pinned to the corresponding reference hashes. Update line mappings and hashes together when changing these references. With g++ available, set `$env:TEST_TRACE = "1"` in PowerShell and run `npm test` to exercise all nine C++ traces.
+
+### Phase 5B — Linked lists, binary trees and graphs
+
+Open **Problems → Dry runs**, select a reference and choose **Dry run → Trace C++**. The filled node marks the current step. A green outline marks a node visited in the current traversal. Use **Back** to inspect the state before a pointer assignment or visit.
+
+| Reference | Example input | What to check |
+| --- | --- | --- |
+| Linked list input 2 | `10 20 30 40` | Watch the old tail link to the new node before tail advances. Head stays at index 0. |
+| DFS in/post/pre order traversal | `4 2 6 1 3 5 7` | Inorder gives 1 2 3 4 5 6 7, sum 28 and count 7. Try `4 N 6 5` for a missing left child. |
+| Graph traversal DFS & BFS | `6 5 0 1 0 2 1 3 2 4 3 4` | DFS gives 0 1 3 4 2 5 and BFS gives 0 1 2 3 4 5. Vertex 5 is isolated. Dots mark queued vertices. |
+
+Lists accept 1–12 values. Trees accept 1–15 nodes in level order with N for missing children. List and tree values range from −9999 to 9999. For graphs enter the vertex count, edge count and undirected endpoint pairs in insertion order. Use 1–12 vertices numbered from zero and up to 24 edges without loops or repeated pairs. The reference runs DFS then BFS for each component.

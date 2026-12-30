@@ -167,3 +167,7 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .trace-window .vars .changed{color:var(--o);border-color:var(--o)}
 .trace-window .extra-data strong{display:block;margin-top:16px;color:var(--k);overflow-wrap:anywhere}
 @media(max-width:760px){.trace-layout{grid-template-columns:minmax(0,1fr)}.trace-window{padding:14px}.trace-window .source{height:230px}.trace-window button,.trace-window select{padding:5px 10px}.trace-window .step{margin-left:0}}
+
+.trace-window .node-map{max-height:330px;overflow:auto;border-radius:12px;background:var(--g)}
+.trace-window .node-map svg{width:auto;height:auto;max-width:none;overflow:hidden;font:bold 13px 'JetBrains Mono',monospace}
+.trace-window .values b{color:var(--t);margin-right:6px}

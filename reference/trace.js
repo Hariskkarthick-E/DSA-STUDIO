@@ -1,3 +1,4 @@
+import {structures,structureInput,instrumentStructure,structureFrames} from './structure-trace.js';
 // Probes are bound to specific lines in verified reference blocks. Only the
 // native compiler executes algorithms. User inputs are passed through stdin.
 const preamble=`#include <iostream>
@@ -28,6 +29,7 @@ void snapshot(int line,const vector<int>& values,initializer_list<int> vars,
 const step=(line,action,names='',before=false)=>({line,action,names:names?names.split(' '):[],before});
 const sortSample='8 5 5 9 2 7';
 export const traces=new Map(Object.entries({
+ ...structures,
  'kadanes-algorithm':{
   hash:'da079f7efe734b02ebced2e3d655af958f3fd50bb2fa13e3fb3115e715a31dc8',
   sample:'-2 -3 4 -1 -2 1 5 -3',output:'maxsum',
@@ -66,6 +68,7 @@ export const traces=new Map(Object.entries({
 }));
 
 export function traceInput(id,raw){
+ if(structures[id])return structureInput(structures[id].kind,raw);
  const parts=raw.trim().split(/[\s,]+/);
  if(!raw.trim()||parts.length>20||parts.some(x=>!/^[-+]?\d+$/.test(x)||Math.abs(Number(x))>1000000))
   throw Error('Enter 1–20 integers between −1,000,000 and 1,000,000.');
@@ -76,6 +79,7 @@ export function traceInput(id,raw){
 export function instrument(id,block){
  const spec=traces.get(id);
  if(!spec||spec.hash!==block.sha256)throw Error('The reference changed. Its trace needs updating.');
+ if(spec.kind)return instrumentStructure(spec.kind,block.code);
  const lines=block.code.replace(/\r\n/g,'\n').split('\n');
  if(id==='kadanes-algorithm')lines[6]='    vector<int> arr=readValues();';
  for(const {line,names,before} of spec.steps){
@@ -90,6 +94,7 @@ export function instrument(id,block){
 }
 export function decodeTrace(id,text){
  const spec=traces.get(id);
+ if(spec.kind)return structureFrames(spec.kind,text);
  const numbers=s=>s.trim()?s.trim().split(/\s+/).map(Number):[];
  const frames=text.trim().split(/\r?\n/).map(row=>{
   const parts=row.split('|').map(numbers);

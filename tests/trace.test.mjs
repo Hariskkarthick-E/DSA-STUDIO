@@ -14,10 +14,11 @@ test('trace inputs are bounded, raw and separate from source',()=>{
  assert.throws(()=>decodeTrace('gcd','5|1||'));
  assert.throws(()=>instrument('gcd',{sha256:'changed'}));
 });
-test('compile and trace all six saved implementations',{skip:process.env.TEST_TRACE!=='1'},()=>{
+test('compile and trace array and arithmetic implementations',{skip:process.env.TEST_TRACE!=='1'},()=>{
  const dir=mkdtempSync(join(tmpdir(),'studio-trace-')),bin=join(dir,'trace.exe');
  try{
  for(const [id,spec] of traces){
+  if(spec.kind)continue;
   const block=entries.find(e=>e.id===id).blocks[0];
   const code=instrument(id,{...block,code:readFileSync('content/reference/'+block.path,'utf8')});
   execFileSync(process.env.CXX||'g++',['-x','c++','-std=c++17','-','-o',bin],{input:code,timeout:30000});
@@ -35,4 +36,36 @@ test('compile and trace all six saved implementations',{skip:process.env.TEST_TR
   if(id.endsWith('-sort'))run(Array.from({length:20},(_,i)=>1000000-i).join(' '));
  }
  }finally{rmSync(dir,{force:true,recursive:true})}
+});
+test('rejects missing parents, invalid edges and oversized lists',()=>{
+ for(const [id,raw] of [['dfs-in-post-pre-order-traversal','1 N N 5'],['graph-traversal-dfs-bfs','2 1 0 2'],['graph-traversal-dfs-bfs','3 2 0 1 1 0'],['linked-list-input-2','1 '.repeat(13)]])assert.throws(()=>traceInput(id,raw));
+});
+test('record actual pointer links and traversals including sparse and disconnected inputs',{skip:process.env.TEST_TRACE!=='1'},()=>{
+ const dir=mkdtempSync(join(tmpdir(),'studio-nodes-')),bin=join(dir,'test.exe');
+ try{
+ for(const [id,spec] of traces){
+  if(!spec.kind)continue;
+  const block=entries.find(e=>e.id===id).blocks[0];
+  const code=instrument(id,{...block,code:readFileSync('content/reference/'+block.path,'utf8')});
+  execFileSync(process.env.CXX||'g++',['-x','c++','-std=c++17','-','-o',bin],{input:code,timeout:30000});
+  const run=input=>decodeTrace(id,execFileSync(bin,[],{input:traceInput(id,input),encoding:'utf8',timeout:3000}));
+  const frames=run(spec.sample),last=frames.at(-1);
+  if(spec.kind==='list'){
+   assert.deepEqual(last.edges,[[0,1],[1,2],[2,3]]);
+   assert.equal(frames.find(f=>f.line===27).tail,0);
+   assert.equal(run('5 5').at(-1).tail,1);
+  }else if(spec.kind==='tree'){
+   assert.deepEqual(last.orders.Inorder.map(i=>last.values[i]),[1,2,3,4,5,6,7]);
+   assert.deepEqual(last.orders.Preorder,[0,1,3,4,2,5,6]);
+   assert.deepEqual(last.orders.Postorder,[3,4,1,5,6,2,0]);
+   assert.deepEqual(run('4 N 6 5').at(-1).vars,{sum:15,count:3});
+   assert.deepEqual(run('1 1 1').at(-1).orders.Inorder,[1,0,2]);
+  }else{
+   assert.deepEqual(last.orders.DFS,[0,1,3,4,2,5]);
+   assert.deepEqual(last.orders.BFS,[0,1,2,3,4,5]);
+   assert.deepEqual(last.stack,[]);assert.deepEqual(last.queue,[]);
+   assert.deepEqual(run('3 0').at(-1).orders.BFS,[0,1,2]);
+  }
+ }
+ }finally{rmSync(dir,{recursive:true,force:true})}
 });
