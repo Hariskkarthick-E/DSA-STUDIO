@@ -99,3 +99,13 @@ Tracking starts with this update. History is local to the current browser or des
 Open **History** to set a daily goal of 1–20 distinct problems (default 2). The goal is stored on this device. Practice counts once per problem per local calendar day across all its versions. Runs, individual cases, personal tests and full judges count, including wrong answers and code errors. Cancellations, unavailable compilers, infrastructure failures, templates and notes are excluded. A streak requires one active problem each day regardless of goal size. Yesterday's streak stays current while today is still open.
 
 Choose a date in the 91-day heatmap to reopen the problems practised that day. Topics to revisit uses the latest full judge per problem across versions in the last 30 local calendar days, sorted by the fraction of attempted problems still failing, then the number failing. Expand a topic to retry those drafts. These figures use the newest 500 saved attempts, so older activity may disappear as that limit is reached. Clearing history resets these statistics and retains your daily goal.
+
+## Phase 5A · Reference dry runs
+
+In the desktop app choose **Problems → Dry runs**. Select Kadane, GCD, Insertion Sort, Selection Sort, Quick Sort or Next greatest Temperature, then **Dry run → Trace C++**. You can also open Dry run from the practice editor. A supported compiler on PATH is required. The browser preview cannot compile traces.
+
+Use 1–20 integers in the range −1,000,000 to 1,000,000 separated by spaces or commas. Do not prefix the size. For GCD use two nonnegative integers. For Kadane try `-2 -3 4 -1 -2 1 5 -3` (7) or `2 3 4 5 2 5 7 3 4` (35). The reference allows an empty subarray, so all-negative inputs yield zero.
+
+Trace C++ compiles a temporary copy of your saved reference with input handling and selected state snapshots. It uses the existing local runner and workspace compiler settings. This is a reference walkthrough, not a debugger for arbitrary drafts. The recorded steps highlight selected source lines. Play, pause, step backward or forward, drag the timeline, or change playback speed without recompiling. Trace sessions do not affect drafts, judging, history or streaks.
+
+The probes are pinned to the corresponding reference hashes. Update line mappings and hashes together when changing these references. With g++ available, set `$env:TEST_TRACE = "1"` in PowerShell and run `npm test` to exercise the six C++ traces.
