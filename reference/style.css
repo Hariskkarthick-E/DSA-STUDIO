@@ -214,3 +214,16 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .personal [role=alert]{color:var(--warning-ink)}
 .personal [role=alert]:empty{display:none}
 .own-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.notebook{width:min(760px,94vw);max-height:88vh;overflow:auto;border:1px solid var(--l);background:var(--bg);color:var(--t);border-radius:20px;padding:22px}
+.notebook::backdrop{background:rgb(0 0 0 / .6)}
+.notebook .book-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.notebook input[type=search]{flex:1 1 160px;min-width:0}
+.notebook input,.notebook select,.notebook textarea{padding:9px;background:var(--w);color:var(--t);border-radius:10px;border:1px solid var(--l)}
+.notebook article{border-top:1px solid var(--l);padding:16px 0;margin-top:12px}
+.notebook article p,.notebook article pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.notebook small,.notebook .book-status{color:var(--m)}
+.notebook article h3{margin:6px 0;color:var(--k)}
+.notebook label:not(.check){display:grid;gap:5px}
+.notebook label{margin-bottom:12px;display:block}
+.notebook textarea{resize:vertical;min-width:0;font:inherit}
+.notebook .example-fields textarea{font:14px monospace}

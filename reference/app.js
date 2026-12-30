@@ -1,3 +1,4 @@
+import {openNotebook,failedExample} from './notebook.js';
 import {personalStore,registerPersonal,showPersonal} from './personal.js';
 import {showAnalytics} from './analytics.js';
 import {interviewController} from './interview.js';
@@ -120,8 +121,13 @@ function browse(l,name,pick){
  historyButton.setAttribute("aria-pressed","false");
  disposeEditor();
  const next=pick||l[0];if(next!==cur)variant=0;list=l;label=name;cur=next;
- m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2>${name==='All problems'?'<div class="versions"><button id="judge-list">Judge ready · '+profiles.size+'</button><button id="trace-list">Dry runs · '+traces.size+'</button></div>':''}<div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${name==='Judge ready'?(profiles.get(e.id)?.program?'Program':'Method')+' ':''}${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
- <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button>${traceButton()}</p>${versions()}${problemInfo()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
+ m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2>${name==='All problems'?'<div class="versions"><button id="judge-list">Judge ready · '+profiles.size+'</button><button id="all-notes">Notes &amp; mistakes</button><button id="trace-list">Dry runs · '+traces.size+'</button></div>':''}<div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${name==='Judge ready'?(profiles.get(e.id)?.program?'Program':'Method')+' ':''}${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
+ <section class="p">${cur?`<h1>${h(cur.title)}</h1><p><span style="color:var(--k)">${h(cur.topic)}</span> <span style="color:var(--m)">${h(cur.kind)}</span></p><p><button id="pr">Practise typing</button> <button id="problem-notes">Notes &amp; mistakes</button> <button id="ok">${done[cur.id]?'Revised ✓ (undo)':'Mark as revised'}</button> <button id="cp">Copy code</button>${traceButton()}</p>${versions()}${problemInfo()}<pre tabindex="0">${hl(ref())}</pre>`:''}</section></div>`;
+ const allNotes=document.getElementById('all-notes');
+ if(allNotes)allNotes.onclick=()=>openNotebook(E,{openProblem:(e,v)=>{
+  cur=e;variant=v;browse(E,'All problems',e);
+ }});
+ if(cur)document.getElementById('problem-notes').onclick=()=>openNotebook(E,{entry:cur,variant});
  if(cur?.personal)document.getElementById('edit-own').onclick=()=>manage(cur);
  if(pick&&innerWidth<=900)m.firstElementChild.lastElementChild.scrollIntoView();
 }
@@ -190,6 +196,7 @@ function practise(x){
  const showReference=()=>{
   $('ref').innerHTML=`<h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre>`;
   $('ref').hidden=false;
+  if($('editor-notes'))$('editor-notes').textContent='Notes & mistakes';
   $('typing-panel').classList.remove('editor-focus');
   $('focus').textContent='Focus editor';$('focus').setAttribute('aria-pressed','false');
  };
@@ -219,6 +226,15 @@ function practise(x){
  t.oninput=()=>{if(runReports.delete(draftKey()))renderRunState();if(!t.hidden)paint();if(mock)return session.edit(t.value);try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
  const custom=mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items),
    profile&&!profile.program?items=>run(items,profile):null);
+ if(!mock){
+  const notes=document.createElement('button'),failed=document.createElement('button');
+  notes.id='editor-notes';notes.textContent=challenge?'Add note':'Notes & mistakes';
+  failed.id='failed-note';failed.textContent='Log failed case';failed.hidden=true;
+  const notebook=example=>openNotebook(E,{entry:cur,variant,blind:challenge&&$('ref').hidden,example,addCase:custom.add});
+  notes.onclick=()=>notebook();
+  failed.onclick=()=>notebook(failed.example);
+  document.querySelector('.run-toolbar').append(notes,failed);
+ }
  if(profile)mountJudge(profile,run,custom,challenge?null:ref(),variant,mock);
  else document.querySelector('.cases summary').textContent='My test cases · standalone programs only';
  renderRunState();
@@ -239,7 +255,8 @@ async function run(cases,profile,mode){
  const prefs=workspace?.preferences||readPreferences();
  if(!draft.trim()){out.textContent='Type some C++ code first.';return}
  const code=profile?wrapDraft(profile,draft):draft;
- const currentSession=session,submitted=Date.now();
+ const currentSession=session,submitted=Date.now(),failedNote=$('failed-note');
+ if(failedNote)failedNote.hidden=true;
  const attempt={id:cur.id,variant,standard,code:draft,mode:mode||(profile?.caseNumber?'single':cases?'custom':'run'),status:'infrastructure_error'};
  if(mode==='suite'&&currentSession&&!currentSession.resumed){
   const elapsed=currentSession.round?submitted-currentSession.round.start:currentSession.elapsed(submitted);
@@ -255,6 +272,10 @@ async function run(cases,profile,mode){
     if(out.isConnected)out.textContent=rows.length+' of '+cases.length+' tests finished…';
    });
    Object.assign(attempt,batchOutcome(results,cases.length,job.stopping,attempt.mode));
+   if(failedNote?.isConnected&&!job.stopping){
+    failedNote.example=failedExample(results,cases);
+    failedNote.hidden=!failedNote.example;
+   }
    const summary=profile?judgeSummary(results,cases.length,job.stopping):results.filter(r=>r.pass).length+' of '+cases.length+' passed. '+results.length+' executed.';
    const details=results.map(({index,pass,result,expected})=>{
     const title='Case '+(profile?.caseNumber??(index+1))+' · '+(profile?'Input '+JSON.stringify(cases[index].input)+' · ':'');

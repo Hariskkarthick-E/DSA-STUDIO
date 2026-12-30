@@ -181,3 +181,14 @@ Open **My problems → New problem**. Enter a title, topic, difficulty and state
 - Add one or more input and expected stdout pairs to enable judging, Practice, Analytics and Mock Interview. The judge runs a complete C++ program with main() against these cases. All approaches use the same tests. A final newline is optional. Other spaces matter. Use **Verify solution** to check your draft.
 - Select **Edit problem** to make changes. Archive removes a problem from active lists. Restore brings it back with its saved drafts and retained history. Existing results describe the tests at submission time. Finish an active interview before changing a problem in it.
 - The personal collection lives in local storage on this device. It is separate from the GitHub references. Under **Backup and restore**, choose **Export JSON**, copy the selected text and save it to a file. To restore, paste it and choose **Import JSON**. Existing IDs are skipped. Backups contain personal problems, approaches and cases, including archived entries. Drafts and history stay separate. Only run code you trust.
+
+### Phase 10 — Notes and mistakes
+
+Open **Problems → Notes & mistakes** above the problem list to search the notebook. The button beside **Practise typing** opens only the selected problem’s entries. Notes record the current approach or version. Filter by category and status, edit an entry, mark it resolved or reopen it. **Open problem** returns to the saved version.
+
+- Record a logic mistake, failed approach, edge case, lesson learned or general note. Attach input, expected stdout and actual stdout when useful.
+- After a failed test run, **Log failed case** pre-fills the first wrong answer, runtime error, timeout or output-limit case. Review it and save explicitly. Compiler and setup errors do not create case suggestions.
+- In the editor, **Add to my tests** copies a saved example’s input and expected stdout to the current custom tests. This leaves the built-in judge unchanged.
+- During hidden-reference Practice, **Add note** lets you write without viewing earlier entries. End the attempt and show the reference to review them. The mock interview editor has no notebook controls.
+
+Notes stay in local storage on this device, separately from submissions and personal problem backups. Clearing History keeps them. Archived personal problems hide their notes until restored.
