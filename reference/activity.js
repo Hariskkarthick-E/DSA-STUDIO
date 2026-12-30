@@ -1,6 +1,6 @@
 // Local calendar days, independent of daylight-saving changes.
 const dayMs=86400000;
-const goalKey='practice-daily-goal-v1';
+export const goalKey='practice-daily-goal-v1';
 const excluded=new Set(['cancelled','compiler_missing','infrastructure_error']);
 export function localDay(at){
  const d=new Date(at);

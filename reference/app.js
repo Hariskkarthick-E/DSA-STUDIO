@@ -1,3 +1,4 @@
+import {showAnalytics} from './analytics.js';
 import {interviewController} from './interview.js';
 import {mountPractice} from './practice.js';
 import {traces} from './trace.js';
@@ -8,7 +9,7 @@ import {mountCases,checkCases} from './cases.js';
 import {mountWorkspace, readPreferences} from './workspace.js';
 let editor,workspace,applyDiagnostics,pendingDiagnostics=[];
 let session=null;
-function disposeEditor(){document.getElementById("mock").setAttribute("aria-pressed","false");session?.dispose();session=null;document.getElementById("practice").setAttribute("aria-pressed","false");workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
+function disposeEditor(){document.getElementById("analytics").setAttribute("aria-pressed","false");document.getElementById("mock").setAttribute("aria-pressed","false");session?.dispose();session=null;document.getElementById("practice").setAttribute("aria-pressed","false");workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
 import {loadCatalogue} from './catalogue.js';
 import {formatRunResult,renderReport} from './runner-ui.js';
 const m=document.getElementById('m'),q=document.getElementById('q');
@@ -120,6 +121,18 @@ mockButton.onclick=()=>{
  for(const id of ['home','all','history'])document.getElementById(id).setAttribute('aria-pressed','false');
  mockButton.setAttribute('aria-pressed','true');interview.show();
 };
+const analyticsButton=document.getElementById('analytics');
+function analyticsPage(span=30){
+ disposeEditor();q.value='';
+ for(const id of ['home','all','history'])document.getElementById(id).setAttribute('aria-pressed','false');
+ analyticsButton.setAttribute('aria-pressed','true');
+ showAnalytics(m,log,E.filter(e=>profiles.has(e.id)),entry=>{
+  practiceButton.click();
+  document.getElementById('duration').value='0';
+  m.querySelector('[data-challenge="'+entry.id+'"]').click();
+ },span);
+}
+analyticsButton.onclick=()=>analyticsPage();
 const practiceButton=document.getElementById('practice');
 practiceButton.onclick=()=>{
  disposeEditor();q.value='';
@@ -171,6 +184,7 @@ function practise(x){
   runReports.delete(draftKey());
  }else showReference();
  let v='';if(mock)v=session.round.draft;else try{v=localStorage.getItem(draftKey())||''}catch(e){}
+ if(challenge&&!mock&&v.trim())session.resumed=true;
  const t=$('ta'),p=$('mir');let esc=false;
  const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.value=v;paint();renderRunState();
@@ -199,6 +213,10 @@ async function run(cases,profile,mode){
  const code=profile?wrapDraft(profile,draft):draft;
  const currentSession=session,submitted=Date.now();
  const attempt={id:cur.id,variant,standard,code:draft,mode:mode||(profile?.caseNumber?'single':cases?'custom':'run'),status:'infrastructure_error'};
+ if(mode==='suite'&&currentSession&&!currentSession.resumed){
+  const elapsed=currentSession.round?submitted-currentSession.round.start:currentSession.elapsed(submitted);
+  if(Number.isFinite(elapsed)&&elapsed>=0)attempt.solveMs=elapsed;
+ }
  activeRun={key,stopping:false,batch:!!cases};
  renderRunState();
  try{
@@ -234,7 +252,7 @@ async function run(cases,profile,mode){
   if(currentSession?.round&&attempt.mode==='suite')currentSession.record(attempt,submitted);
   log.add(attempt);
   if(log.warning)runReports.set(key,log.warning+'\n'+runReports.get(key));
-  if(m.querySelector('.history-page'))historyPage();else renderRunState();
+  if(m.querySelector('.history-page'))historyPage();else if(m.querySelector('.analytics'))analyticsPage(Number(m.querySelector('.period').value));else renderRunState();
  }
 }
 async function stopCurrentRun(){

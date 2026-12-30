@@ -192,3 +192,13 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .mock-results summary{cursor:pointer;line-height:1.6}
 .mock-results pre{max-height:40vh;overflow:auto}
 .challenge small{color:var(--m)}
+.analytics{height:100%;overflow:auto}
+.analytics select{padding:6px 10px}
+.analytics .topic-focus{margin-top:20px}
+.analytics .trend-row{display:grid;grid-template-columns:58px minmax(30px,1fr) minmax(96px,auto) auto;gap:10px;align-items:center;padding:8px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.analytics progress{width:100%;accent-color:var(--k)}
+.analytics .mastery summary{cursor:pointer;padding:12px 0;font-weight:700}
+.analytics .mastery progress{display:block;height:10px;margin-top:7px}
+.analytics .progress-label{font-size:20px;color:var(--k);font-weight:800}
+.analytics .row span:last-child{color:var(--a);white-space:nowrap}
+@media(max-width:500px){.analytics .trend-row{gap:5px;font-size:12px;grid-template-columns:45px minmax(10px,1fr) auto auto}}

@@ -34,7 +34,8 @@ export function practiceState(minutes,start=Date.now()){
 }
 
 export function mountPractice(panel,entry,profile,minutes,reveal){
- const hints=practiceHints(entry,profile),state=practiceState(minutes);
+ const hints=practiceHints(entry,profile),started=Date.now(),state=practiceState(minutes,started);
+ let closed=false;
  const box=document.createElement('section');
  box.className='challenge';
  box.innerHTML=`<div class="challenge-bar"><strong role="timer" aria-live="off"></strong>
@@ -45,7 +46,7 @@ export function mountPractice(panel,entry,profile,minutes,reveal){
  const timer=box.querySelector('strong'),hint=box.querySelector('.hint');
  const update=()=>{timer.textContent=state.status()};
  const tick=setInterval(update,1000);update();
- function finish(reason,at){state.finish(reason,at);clearInterval(tick);update()}
+ function finish(reason,at){closed=true;state.finish(reason,at);clearInterval(tick);update()}
  hint.onclick=()=>{
   const i=state.hint(),li=document.createElement('li');
   li.textContent=hints[i];box.querySelector('ol').append(li);
@@ -56,5 +57,5 @@ export function mountPractice(panel,entry,profile,minutes,reveal){
  show.onclick=()=>{
   finish('Reference opened');hint.disabled=true;show.disabled=true;reveal();
  };
- return {accept(at){finish('Verified',at);hint.disabled=true},dispose(){clearInterval(tick)}};
+ return {elapsed(at){return closed?undefined:at-started},accept(at){finish('Verified',at);hint.disabled=true},dispose(){clearInterval(tick)}};
 }

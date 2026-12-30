@@ -161,3 +161,14 @@ Choose **Mock interview** in the desktop app. Pick Mixed, Easy, Medium or Hard, 
 - Each round opens a separate blank draft without the reference or hints. **Verify solution** runs the built-in suite. Passing it before the deadline earns one point. Submission time determines eligibility, even when judging finishes later. Runs, single cases and custom tests do not score.
 - Retry until the deadline, skip a round or end early. Leaving the editor does not pause time. Reopen **Mock interview** to resume. The next round starts when you advance.
 - The report shows solved count, time used, full submissions, best case counts and topics to revisit. Expand a row for the accepted submission or latest draft. The latest interview is stored locally. Starting another replaces it after confirmation and leaves judge history intact.
+
+### Phase 8 — Analytics
+
+Open **Analytics** in the header. Select 7, 30 or 90 local calendar days to change the submission totals and trend. Rows cover 1, 5 or 10 days respectively. Each bar shows full-suite accuracy. The final column shows median solve time in minutes and seconds. A dash means no qualifying times.
+
+- **Accuracy** includes retries and failed compilations. Single cases, custom runs, cancellations and setup failures are excluded.
+- **Solve time** runs from opening a fresh Practice draft or starting a mock round to submitting the passing solution. It includes breaks and earlier retries. Existing history, resumed Practice drafts and submissions after revealing a reference have no time estimate.
+- **Topic mastery** uses the latest graded full suite for each problem across saved history. Expand a topic to open a retry or an untried problem in untimed Practice.
+- **Today’s targets** prioritize retries, then due reviews, then new work from topics with more misses. Analytics counts distinct problems passed today. History shares the goal size and counts problems attempted.
+
+All metrics use the local history of up to 500 attempts. Clearing History clears the dashboard data.
