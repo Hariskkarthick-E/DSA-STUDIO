@@ -44,7 +44,7 @@ test('record actual pointer links and traversals including sparse and disconnect
  const dir=mkdtempSync(join(tmpdir(),'studio-nodes-')),bin=join(dir,'test.exe');
  try{
  for(const [id,spec] of traces){
-  if(!spec.kind||spec.kind==='recursion')continue;
+  if(!['list','tree','graph'].includes(spec.kind))continue;
   const block=entries.find(e=>e.id===id).blocks[0];
   const code=instrument(id,{...block,code:readFileSync('content/reference/'+block.path,'utf8')});
   execFileSync(process.env.CXX||'g++',['-x','c++','-std=c++17','-','-o',bin],{input:code,timeout:30000});
@@ -103,6 +103,45 @@ test('C++ call frames, returns, inclusion and swap restoration',{skip:process.en
     assert.deepEqual(last.values,[1,2,3]);
     assert.equal(run('1 2 3 4').at(-1).results.length,24);
     assert.deepEqual(run('-1 -1').at(-1).results,[[-1,-1],[-1,-1]]);
+   }
+  }
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('DP rejects invalid dimensions and incomplete snapshots',()=>{
+ const id='pattern-ii-unique-path';
+ for(const raw of ['0 3','1 9','4','1 2 3','2 x'])assert.throws(()=>traceInput(id,raw));
+ assert.equal(traceInput(id,'3, 4'),'3 4');
+ assert.throws(()=>decodeTrace(id,'24 3 4 0','table'));
+ assert.throws(()=>decodeTrace('stair-case-problem-intro','22 5 0','memo'));
+});
+
+test('C++ memo hits and 2D and rolling tables preserve earlier frames',{skip:process.env.TEST_TRACE!=='1'},()=>{
+ const dir=mkdtempSync(join(tmpdir(),'studio-dp-')),bin=join(dir,'test.exe');
+ try{
+  for(const mode of ['memo','table','rolling']){
+   const id=mode==='memo'?'stair-case-problem-intro':'pattern-ii-unique-path';
+   const block=entries.find(e=>e.id===id).blocks[0];
+   const code=instrument(id,{...block,code:readFileSync('content/reference/'+block.path,'utf8')},mode);
+   execFileSync(process.env.CXX||'g++',['-x','c++','-std=c++17','-','-o',bin],{input:code,timeout:30000});
+   const run=input=>decodeTrace(id,execFileSync(bin,[],{input:traceInput(id,input),encoding:'utf8',timeout:3000}),mode);
+   if(mode==='memo'){
+    const frames=run('5'),last=frames.at(-1);
+    assert.deepEqual(frames[0].cache,{});
+    assert.deepEqual(last.cache,{3:3,4:5,5:8});
+    assert.deepEqual(last.calls,[]);
+    assert.equal(last.vars.hits,1);
+    assert.equal(frames.find(f=>f.line===24).vars.n,3);
+    for(const [i,n] of [1,2,3,5,8,13,21,34,55].entries())assert.equal(run(String(i+1)).at(-1).vars.result,n);
+   }else{
+    for(const [input,result] of [['1 1',1],['8 1',1],['1 8',1],['8 8',3432],['3 4',10]]){
+     const frames=run(input);
+     assert.equal(frames.at(-1).vars.result,result);
+    }
+    const frames=run('3 4');
+    assert.equal(frames[0].grid[0][0],mode==='rolling'?1:0);
+    assert.deepEqual(frames.at(-1).grid.at(-1),[1,3,6,10]);
+    assert.deepEqual(frames.at(-2).reads,mode==='rolling'?[2]:[10,7]);
    }
   }
  }finally{rmSync(dir,{recursive:true,force:true})}

@@ -1,3 +1,4 @@
+import {drawDP} from './dp.js';
 import {drawRecursion} from './recursion.js';
 import {drawStructure} from './structure-view.js';
 import {traces,traceInput,instrument,decodeTrace} from './trace.js';
@@ -22,6 +23,17 @@ export function openTrace(entry,run,stop,highlight,available){
  let timer,frames=[],pos=0,busy=false;
  $('#trace-title').textContent=title+' · Dry run';
  $('.trace-help').textContent=(spec.help||(id==='gcd'?'Enter two nonnegative integers.':'Enter 1–20 values without a size prefix.'))+' Uses the saved reference with tracing added. Your editor draft stays unchanged.';
+ const method=document.createElement('select');
+ if(spec.modes){
+  const label=document.createElement('label');label.textContent='Method';
+  for(const [value,title] of Object.entries(spec.modes))method.add(new Option(title,value));
+  label.append(method);$('form').prepend(label);
+  const help=$('.trace-help'),original=help.textContent;
+  method.onchange=()=>{
+   reset();
+   help.textContent=method.value==='memo'?'Enter 1–9 steps. Only computed results are cached. Base cases return directly.':original;
+  };
+ }
  input.value=spec.sample;
  if(!available){record.disabled=true;status.textContent='Open the desktop app with a C++ compiler to record a trace.'}
  const lines=block.code.trimEnd().split('\n').map((text,i)=>{
@@ -50,7 +62,8 @@ export function openTrace(entry,run,stop,highlight,available){
   const vars=Object.entries(f.vars);
   const markers=vars.filter(([key])=>['left','right','i','j','min','pi'].includes(key));
   $('.values').replaceChildren();
-  if(spec.kind==='recursion')drawRecursion($('.values'),spec,f,cells);
+  if(spec.kind==='dp'||method.value==='memo')drawDP($('.values'),f,method.value);
+  else if(spec.kind==='recursion')drawRecursion($('.values'),spec,f,cells);
   else if(spec.kind)drawStructure($('.values'),spec.kind,f,frames.at(-1));
   else cells($('.values'),id==='gcd'?'Operands':'arr',f.values,markers);
   $('.vars').replaceChildren();
@@ -72,7 +85,7 @@ export function openTrace(entry,run,stop,highlight,available){
  }
  function play(){
   if(pos===frames.length-1)draw(0);
-  $('.play').textContent='Pause';timer=setInterval(()=>draw(pos+1),Number($('select').value));
+  $('.play').textContent='Pause';timer=setInterval(()=>draw(pos+1),Number($('.trace-controls select').value));
  }
  input.oninput=reset;
  $('.sample').onclick=()=>{input.value=spec.sample;reset()};
@@ -81,7 +94,7 @@ export function openTrace(entry,run,stop,highlight,available){
  $('.restart').onclick=()=>{pause();draw(0)};
  $('.seek').oninput=e=>{pause();draw(Number(e.target.value))};
  $('.play').onclick=()=>timer?pause():play();
- $('select').onchange=()=>{if(timer){pause();play()}};
+ $('.trace-controls select').onchange=()=>{if(timer){pause();play()}};
  function close(){pause();if(busy)stop();dialog.close();dialog.remove()}
  $('.close').onclick=close;dialog.oncancel=e=>{e.preventDefault();close()};
  $('form').onsubmit=async e=>{
@@ -89,16 +102,16 @@ export function openTrace(entry,run,stop,highlight,available){
   if(busy){stop();return}
   reset();
   try{
-   const args=traceInput(id,input.value),code=instrument(id,block);
-   busy=true;record.textContent='Stop';input.disabled=$('.sample').disabled=true;
+   const args=traceInput(id,input.value),code=instrument(id,block,method.value);
+   busy=true;record.textContent='Stop';method.disabled=input.disabled=$('.sample').disabled=true;
    status.textContent='Compiling and recording the reference…';
    const result=await run(code,args);
    if(!dialog.isConnected)return;
    if(result.status!=='completed'){status.textContent=formatRunResult(result);return}
-   frames=decodeTrace(id,result.stdout);
+   frames=decodeTrace(id,result.stdout,method.value);
    status.textContent='';body.hidden=false;$('.seek').max=frames.length-1;draw(0);
   }catch(err){status.textContent=String(err.message||err)}
-  finally{busy=false;record.textContent='Trace C++';input.disabled=$('.sample').disabled=false}
+  finally{busy=false;record.textContent='Trace C++';method.disabled=input.disabled=$('.sample').disabled=false}
  };
  document.body.append(dialog);dialog.showModal();
 }

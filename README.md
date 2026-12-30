@@ -108,7 +108,7 @@ Use 1–20 integers in the range −1,000,000 to 1,000,000 separated by spaces o
 
 Trace C++ compiles a temporary copy of your saved reference with input handling and selected state snapshots. It uses the existing local runner and workspace compiler settings. This is a reference walkthrough, not a debugger for arbitrary drafts. The recorded steps highlight selected source lines. Play, pause, step backward or forward, drag the timeline, or change playback speed without recompiling. Trace sessions do not affect drafts, judging, history or streaks.
 
-The probes are pinned to the corresponding reference hashes. Update line mappings and hashes together when changing these references. With g++ available, set `$env:TEST_TRACE = "1"` in PowerShell and run `npm test` to exercise all twelve C++ traces.
+The probes are pinned to the corresponding reference hashes. Update line mappings and hashes together when changing these references. With g++ available, set `$env:TEST_TRACE = "1"` in PowerShell and run `npm test` to exercise all C++ trace methods.
 
 ### Phase 5B — Linked lists, binary trees and graphs
 
@@ -133,3 +133,12 @@ Choose **Problems → Dry runs**, select one of the examples below and click **D
 | Permutations of Elements | `1 2 3` | Each swap is undone after the child returns. Six answers are saved and the input order is restored. |
 
 Staircase accepts 1–9 steps. Subsets accept 1–6 integers and permutations accept 1–4, each between −9999 and 9999, without a size prefix. These limits keep playback manageable. Both backtracking functions return void and save answers by reference. Equal inputs can produce repeated answers. The saved files and editor drafts stay unchanged.
+
+### Phase 5D — Dynamic programming
+
+Open **Problems → Dry runs → Dry run** for either reference. Select a **Method**, enter input and press **Trace C++**. Changing methods clears the recording and keeps your input so you can compare the same example.
+
+- **Staircase → Memoization** accepts 1–9 steps. Try `5` and watch `stairmemo(3)` return a cached 3. The final answer is 8 with one cache hit. Base cases return directly. Switch to **Basic recursion** to see which calls repeat.
+- **Pattern II - Unique Path** accepts rows and columns from 1 to 8. Try `3 4`. The **2D table** ends with 10 paths and outlines the two cells used for each addition. The **Rolling array** overwrites one row. The action line shows the old value from above before adding the left neighbor. Both methods finish with the row `1 3 6 10`.
+
+The two Unique Path methods share a signature, so each temporary trace compiles only the selected definition. Staircase tabulation is excluded because the saved code reads `ways[n]` after resizing to n. Saved references remain unchanged.

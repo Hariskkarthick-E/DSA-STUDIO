@@ -175,3 +175,7 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .trace-window .call-stack>div{text-align:left;padding:5px 10px}
 .trace-window .saved-answers{max-height:145px;overflow:auto}
 .trace-window .saved-answers>div:last-child{border-color:var(--k)}
+.trace-window .dp-grid{display:grid;position:relative;gap:5px;overflow:auto;padding-bottom:8px}
+.trace-window .dp-grid div{background:var(--g);border:2px solid var(--l);border-radius:9px;text-align:center;font:14px monospace;padding:10px 0}
+.trace-window .dp-grid .current-write{background:var(--a);color:var(--on)}
+.trace-window .dp-grid .dependency{border-color:var(--k)}

@@ -1,3 +1,4 @@
+import {paths,dimensions,instrumentDP,dpFrames} from './dp.js';
 import {recursion,recursionInput,instrumentRecursion,recursionFrames} from './recursion.js';
 import {structures,structureInput,instrumentStructure,structureFrames} from './structure-trace.js';
 // Probes are bound to specific lines in verified reference blocks. Only the
@@ -32,6 +33,8 @@ const sortSample='8 5 5 9 2 7';
 export const traces=new Map(Object.entries({
  ...structures,
  ...recursion,
+ 'pattern-ii-unique-path':paths,
+ 'stair-case-problem-intro':{...recursion['stair-case-problem-intro'],modes:{basic:'Basic recursion',memo:'Memoization'}},
  'kadanes-algorithm':{
   hash:'da079f7efe734b02ebced2e3d655af958f3fd50bb2fa13e3fb3115e715a31dc8',
   sample:'-2 -3 4 -1 -2 1 5 -3',output:'maxsum',
@@ -70,6 +73,7 @@ export const traces=new Map(Object.entries({
 }));
 
 export function traceInput(id,raw){
+ if(traces.get(id)===paths)return dimensions(raw);
  if(recursion[id])return recursionInput(recursion[id],raw);
  if(structures[id])return structureInput(structures[id].kind,raw);
  const parts=raw.trim().split(/[\s,]+/);
@@ -79,9 +83,10 @@ export function traceInput(id,raw){
  if(id==='gcd'&&(values.length!==2||values.some(n=>n<0)))throw Error('Enter two nonnegative integers.');
  return values.join(' ');
 }
-export function instrument(id,block){
+export function instrument(id,block,mode){
  const spec=traces.get(id);
  if(!spec||spec.hash!==block.sha256)throw Error('The reference changed. Its trace needs updating.');
+ if(spec.kind==='dp'||(mode==='memo'&&spec.fn==='staircase'))return instrumentDP(block.code,mode);
  if(spec.kind==='recursion')return instrumentRecursion(spec,block.code);
  if(spec.kind)return instrumentStructure(spec.kind,block.code);
  const lines=block.code.replace(/\r\n/g,'\n').split('\n');
@@ -96,8 +101,9 @@ export function instrument(id,block){
  const body=lines.join('\n').replace(/^#include "(selection|insertion)-sort.h"/gm,'');
  return preamble+body+(spec.call?'\nint main(){auto v=readValues();'+spec.call+'}\n':'');
 }
-export function decodeTrace(id,text){
+export function decodeTrace(id,text,mode){
  const spec=traces.get(id);
+ if(spec.kind==='dp'||(mode==='memo'&&spec.fn==='staircase'))return dpFrames(text,mode);
  if(spec.kind==='recursion')return recursionFrames(spec,text);
  if(spec.kind)return structureFrames(spec.kind,text);
  const numbers=s=>s.trim()?s.trim().split(/\s+/).map(Number):[];
