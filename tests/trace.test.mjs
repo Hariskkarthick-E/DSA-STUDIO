@@ -44,7 +44,7 @@ test('record actual pointer links and traversals including sparse and disconnect
  const dir=mkdtempSync(join(tmpdir(),'studio-nodes-')),bin=join(dir,'test.exe');
  try{
  for(const [id,spec] of traces){
-  if(!spec.kind)continue;
+  if(!spec.kind||spec.kind==='recursion')continue;
   const block=entries.find(e=>e.id===id).blocks[0];
   const code=instrument(id,{...block,code:readFileSync('content/reference/'+block.path,'utf8')});
   execFileSync(process.env.CXX||'g++',['-x','c++','-std=c++17','-','-o',bin],{input:code,timeout:30000});
@@ -67,5 +67,43 @@ test('record actual pointer links and traversals including sparse and disconnect
    assert.deepEqual(run('3 0').at(-1).orders.BFS,[0,1,2]);
   }
  }
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('bound recursion depth and branching before compiling',()=>{
+ for(const [id,s] of Object.entries({'stair-case-problem-intro':['0','10','1 2'],'print-all-subsets':['','1 2 3 4 5 6 7'],'permutations-of-elements':['1 2 3 4 5','x']})){
+  for(const input of s)assert.throws(()=>traceInput(id,input));
+  assert.throws(()=>decodeTrace(id,''));
+ }
+});
+test('C++ call frames, returns, inclusion and swap restoration',{skip:process.env.TEST_TRACE!=='1'},()=>{
+ const dir=mkdtempSync(join(tmpdir(),'studio-recursion-')),bin=join(dir,'test.exe');
+ try{
+  for(const [id,spec] of traces){
+   if(spec.kind!=='recursion')continue;
+   const block=entries.find(e=>e.id===id).blocks[0];
+   const code=instrument(id,{...block,code:readFileSync('content/reference/'+block.path,'utf8')});
+   execFileSync(process.env.CXX||'g++',['-x','c++','-std=c++17','-','-o',bin],{input:code,timeout:30000});
+   const run=input=>decodeTrace(id,execFileSync(bin,[],{input:traceInput(id,input),encoding:'utf8',timeout:3000}));
+   const frames=run(spec.sample),last=frames.at(-1);
+   assert.equal(frames[0].calls.length,1);assert.deepEqual(last.calls,[]);
+   assert.throws(()=>decodeTrace(id,frames[0].line+' 1 -1'));
+   if(spec.fn==='staircase'){
+    assert.equal(last.vars.returned,8);
+    assert.equal(run('9').at(-1).vars.returned,55);
+    assert.equal(run('1').length,2);
+    assert.equal(frames[0].calls[0],'staircase(5)');
+    assert.ok(frames.some(f=>f.calls.some(c=>c.includes('received'))));
+   }else if(spec.fn==='printsubsets'){
+    assert.deepEqual(last.results,[[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3],[]]);
+    assert.deepEqual(frames.find(f=>f.line===17).path,[1,2]);
+    assert.equal(run('1 2 3 4 5 6').at(-1).results.length,64);
+   }else{
+    assert.deepEqual(last.results,[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,2,1],[3,1,2]]);
+    assert.deepEqual(last.values,[1,2,3]);
+    assert.equal(run('1 2 3 4').at(-1).results.length,24);
+    assert.deepEqual(run('-1 -1').at(-1).results,[[-1,-1],[-1,-1]]);
+   }
+  }
  }finally{rmSync(dir,{recursive:true,force:true})}
 });

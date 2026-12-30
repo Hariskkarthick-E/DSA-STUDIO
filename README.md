@@ -108,7 +108,7 @@ Use 1–20 integers in the range −1,000,000 to 1,000,000 separated by spaces o
 
 Trace C++ compiles a temporary copy of your saved reference with input handling and selected state snapshots. It uses the existing local runner and workspace compiler settings. This is a reference walkthrough, not a debugger for arbitrary drafts. The recorded steps highlight selected source lines. Play, pause, step backward or forward, drag the timeline, or change playback speed without recompiling. Trace sessions do not affect drafts, judging, history or streaks.
 
-The probes are pinned to the corresponding reference hashes. Update line mappings and hashes together when changing these references. With g++ available, set `$env:TEST_TRACE = "1"` in PowerShell and run `npm test` to exercise all nine C++ traces.
+The probes are pinned to the corresponding reference hashes. Update line mappings and hashes together when changing these references. With g++ available, set `$env:TEST_TRACE = "1"` in PowerShell and run `npm test` to exercise all twelve C++ traces.
 
 ### Phase 5B — Linked lists, binary trees and graphs
 
@@ -121,3 +121,15 @@ Open **Problems → Dry runs**, select a reference and choose **Dry run → Trac
 | Graph traversal DFS & BFS | `6 5 0 1 0 2 1 3 2 4 3 4` | DFS gives 0 1 3 4 2 5 and BFS gives 0 1 2 3 4 5. Vertex 5 is isolated. Dots mark queued vertices. |
 
 Lists accept 1–12 values. Trees accept 1–15 nodes in level order with N for missing children. List and tree values range from −9999 to 9999. For graphs enter the vertex count, edge count and undirected endpoint pairs in insertion order. Use 1–12 vertices numbered from zero and up to 24 edges without loops or repeated pairs. The reference runs DFS then BFS for each component.
+
+### Phase 5C — Recursion and backtracking
+
+Choose **Problems → Dry runs**, select one of the examples below and click **Dry run → Trace C++**. The newest call appears at the top. A return removes that frame and highlights the returning line. Use **Back** to reopen the frame and **Next** to see what the caller receives.
+
+| Reference | Try | Watch for |
+| --- | --- | --- |
+| Stair Case Problem Intro | `5` | The basic recursive function returns 5 + 3 = 8 ways. |
+| Print All Subsets | `1 2 3` | Each pop removes the last choice before exploring the exclusion branch. The eighth subset is empty. |
+| Permutations of Elements | `1 2 3` | Each swap is undone after the child returns. Six answers are saved and the input order is restored. |
+
+Staircase accepts 1–9 steps. Subsets accept 1–6 integers and permutations accept 1–4, each between −9999 and 9999, without a size prefix. These limits keep playback manageable. Both backtracking functions return void and save answers by reference. Equal inputs can produce repeated answers. The saved files and editor drafts stay unchanged.

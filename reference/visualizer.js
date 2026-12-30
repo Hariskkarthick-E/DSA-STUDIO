@@ -1,3 +1,4 @@
+import {drawRecursion} from './recursion.js';
 import {drawStructure} from './structure-view.js';
 import {traces,traceInput,instrument,decodeTrace} from './trace.js';
 import {formatRunResult} from './runner-ui.js';
@@ -49,7 +50,8 @@ export function openTrace(entry,run,stop,highlight,available){
   const vars=Object.entries(f.vars);
   const markers=vars.filter(([key])=>['left','right','i','j','min','pi'].includes(key));
   $('.values').replaceChildren();
-  if(spec.kind)drawStructure($('.values'),spec.kind,f,frames.at(-1));
+  if(spec.kind==='recursion')drawRecursion($('.values'),spec,f,cells);
+  else if(spec.kind)drawStructure($('.values'),spec.kind,f,frames.at(-1));
   else cells($('.values'),id==='gcd'?'Operands':'arr',f.values,markers);
   $('.vars').replaceChildren();
   for(const [key,value] of vars){
