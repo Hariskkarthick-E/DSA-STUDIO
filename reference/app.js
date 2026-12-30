@@ -1,3 +1,4 @@
+import {historyStore,showHistory,batchOutcome} from './history.js';
 import {profiles,wrapDraft,judgeSummary,mountJudge} from './judge.js';
 import {mountCases,checkCases} from './cases.js';
 import {mountWorkspace, readPreferences} from './workspace.js';
@@ -15,6 +16,17 @@ catch(error) {
   const message=document.createElement('p');message.textContent=String(error.message||error)+' Serve the repository root with a local HTTP server and reload.';
   panel.append(title,message);m.append(panel);throw error;
 }
+const log=historyStore(E);
+const historyButton=document.getElementById('history');
+function historyPage(){
+ disposeEditor();q.value='';
+ for(const id of ['home','all','history'])document.getElementById(id).setAttribute('aria-pressed',id==='history');
+ showHistory(m,log,E,(entry,version)=>{
+  document.getElementById('all').setAttribute('aria-pressed','true');
+  browse(E,'All problems',entry);variant=version;practise({id:'pr'});
+ });
+}
+historyButton.onclick=historyPage;
 let done={};try{done=JSON.parse(localStorage.getItem('done'))||{}}catch(e){}
 // Native desktop handshake. Browser mode remains fully usable for reading and typing.
 const nativeApi=window.__TAURI__?.core;
@@ -49,6 +61,7 @@ const draftKey=()=> 'draft:'+cur.id+(variant?':'+variant:'');
 const versions=()=>cur.blocks.length>1?'<div class="versions" aria-label="Code versions">'+cur.blocks.map((b,i)=>'<button data-v="'+i+'" aria-pressed="'+(i===variant)+'">Version '+(i+1)+' · '+h(b.language)+'</button>').join('')+'</div>':'';
 const hl=c=>c.split(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:alignas|auto|bool|break|case|catch|char|class|const|constexpr|continue|default|delete|do|double|else|enum|false|float|for|friend|if|inline|int|long|namespace|new|nullptr|operator|private|protected|public|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typename|union|unsigned|using|virtual|void|while)\b|#\s*\w+|\b\d+\b|\b(?:vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph)\b|\b[A-Za-z_]\w*(?=\s*\())/).map((p,i)=>i%2?`<span class="${/^\/[\/*]/.test(p)?'cm':/^["']/.test(p)?'st':p[0]==='#'?'pp':/^\d/.test(p)?'nu':/^(vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph|int|bool|char|double|float|long|void|auto|short|unsigned|signed)$/.test(p)?'ty':/^(if|for|while|switch|return|sizeof|catch)$/.test(p)||/^(class|public|private|protected|const|else|new|delete|true|false|this|struct|static|break|continue|namespace|using|nullptr|alignas|case|constexpr|default|do|enum|friend|inline|operator|template|throw|try|typedef|typename|union|virtual)$/.test(p)?'kw':'fn'}">${h(p)}</span>`:h(p)).join('');
 function home(){
+ historyButton.setAttribute("aria-pressed","false");
  disposeEditor();
  let a=-90;const tot=E.length;
  const arcs=T.map((t,i)=>{const s=t.l.length/tot*360,pt=d=>[200+150*Math.cos(d*Math.PI/180),200+150*Math.sin(d*Math.PI/180)].join(' ');const p=`<path tabindex="0" role="button" aria-label="${h(t.n)}" data-t="${i}" style="stroke:${count(t.l)===t.l.length?'var(--k)':i%2?'var(--a2)':'var(--a)'}" d="M${pt(a+1)}A150 150 0 0 1 ${pt(a+s-1)}"><title>${h(t.n)}: ${t.l.length}</title></path>`;a+=s;return p}).join('');
@@ -75,6 +88,7 @@ function wheel(){
  (function tick(){if(!w.isConnected)return;if(!down){if(calm.matches)v=0;else{a+=v+(over?0:.06);v*=.95}}w.style.transform=`rotate(${a}deg)`;requestAnimationFrame(tick)})();
 }
 function browse(l,name,pick){
+ historyButton.setAttribute("aria-pressed","false");
  disposeEditor();
  const next=pick||l[0];if(next!==cur)variant=0;list=l;label=name;cur=next;
  m.innerHTML=`<div class="b v"><section class="p"><h2>${h(name)}</h2>${name==='All problems'?'<button id="judge-list">Judge ready · '+profiles.size+'</button>':''}<div class="list">${l.map(e=>`<button class="row" data-e="${h(e.id)}" aria-current="${e===cur}"><span>${h(e.title)}</span><span>${name==='Judge ready'?(profiles.get(e.id)?.program?'Program':'Method')+' ':''}${done[e.id]?'✓':''}</span></button>`).join('')||'No matches. Try a shorter word.'}</div></section>
@@ -111,7 +125,7 @@ function practise(x){
  t.onscroll=()=>{p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return run()}if(e.key==='Escape'){esc=true;return}if((e.key==='Tab'&&!esc&&!e.shiftKey)||e.key==='Enter'){e.preventDefault();let s='    ';if(e.key==='Enter'){const l=t.value.slice(0,t.selectionStart).split('\n').pop();s='\n'+l.match(/^\s*/)[0]+(l.trim().endsWith('{')?'    ':'')}t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.oninput()}esc=false};
 }
-async function run(cases,profile){
+async function run(cases,profile,mode){
  const $=i=>document.getElementById(i);
  const out=$('out'),go=$('run');
  if(!out||!go||activeRun)return;
@@ -120,6 +134,7 @@ async function run(cases,profile){
  const prefs=workspace?.preferences||readPreferences();
  if(!draft.trim()){out.textContent='Type some C++ code first.';return}
  const code=profile?wrapDraft(profile,draft):draft;
+ const attempt={id:cur.id,variant,standard,code:draft,mode:mode||(profile?.caseNumber?'single':cases?'custom':'run'),status:'infrastructure_error'};
  activeRun={key,stopping:false,batch:!!cases};
  renderRunState();
  try{
@@ -129,6 +144,7 @@ async function run(cases,profile){
    const results=await checkCases(cases,invoke,()=>job.stopping,rows=>{
     if(out.isConnected)out.textContent=rows.length+' of '+cases.length+' tests finished…';
    });
+   Object.assign(attempt,batchOutcome(results,cases.length,job.stopping,attempt.mode));
    const summary=profile?judgeSummary(results,cases.length,job.stopping):results.filter(r=>r.pass).length+' of '+cases.length+' passed. '+results.length+' executed.';
    const details=results.map(({index,pass,result,expected})=>{
     const title='Case '+(profile?.caseNumber??(index+1))+' · '+(profile?'Input '+JSON.stringify(cases[index].input)+' · ':'');
@@ -142,9 +158,17 @@ async function run(cases,profile){
    const changed=profile&&out.isConnected&&$('ta').value!==draft;
    runReports.set(key,(changed?'Earlier draft · ':'')+[summary,...details].join('\n\n'));
    if(profile&&out.isConnected){out.scrollTop=0;if(!document.querySelector('.editor-focus'))out.scrollIntoView({block:'nearest'})}
-  }else runReports.set(key,formatRunResult(await invoke(input)));
+  }else{
+   const result=await invoke(input);
+   attempt.status=result.status;attempt.runMs=result.runMs;
+   runReports.set(key,formatRunResult(result));
+  }
  }catch(error){runReports.set(key,'Runner error: '+String(error))}
- finally{activeRun=null;renderRunState()}
+ finally{
+  activeRun=null;log.add(attempt);
+  if(log.warning)runReports.set(key,log.warning+'\n'+runReports.get(key));
+  if(m.querySelector('.history-page'))historyPage();else renderRunState();
+ }
 }
 async function stopCurrentRun(){
  if(!activeRun||activeRun.stopping||!nativeApi)return;

@@ -250,5 +250,5 @@ export function mountJudge(profile,start,custom,source,variant=0){
  include.type='checkbox';label.append(include,' Include My test cases');
  panel.append(summary,note,samples,label);
  document.querySelector('.run-toolbar').after(panel);
- button.onclick=()=>start([...profile.cases,...(include.checked?custom.read():[])],profile);
+ button.onclick=()=>start([...profile.cases,...(include.checked?custom.read():[])],profile,'suite');
 }
