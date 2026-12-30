@@ -1,3 +1,4 @@
+import {mountPractice} from './practice.js';
 import {traces} from './trace.js';
 import {openTrace} from './visualizer.js';
 import {historyStore,showHistory,batchOutcome} from './history.js';
@@ -5,7 +6,8 @@ import {profiles,wrapDraft,judgeSummary,mountJudge} from './judge.js';
 import {mountCases,checkCases} from './cases.js';
 import {mountWorkspace, readPreferences} from './workspace.js';
 let editor,workspace,applyDiagnostics,pendingDiagnostics=[];
-function disposeEditor(){workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
+let session=null;
+function disposeEditor(){session?.dispose();session=null;document.getElementById("practice").setAttribute("aria-pressed","false");workspace?.dispose();workspace=null;applyDiagnostics=null;pendingDiagnostics=[];editor?.destroy();editor=null}
 import {loadCatalogue} from './catalogue.js';
 import {formatRunResult,renderReport} from './runner-ui.js';
 const m=document.getElementById('m'),q=document.getElementById('q');
@@ -59,7 +61,7 @@ const T=[...new Set(E.map(e=>e.topic))].map(n=>({n,l:E.filter(e=>e.topic===n)}))
 const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const count=l=>l.filter(e=>done[e.id]).length;
 let list=[],cur,label='',variant=0;
-const draftKey=()=> 'draft:'+cur.id+(variant?':'+variant:'');
+const draftKey=()=> (session?'practice:':'draft:')+cur.id+(variant?':'+variant:'');
 const versions=()=>cur.blocks.length>1?'<div class="versions" aria-label="Code versions">'+cur.blocks.map((b,i)=>'<button data-v="'+i+'" aria-pressed="'+(i===variant)+'">Version '+(i+1)+' · '+h(b.language)+'</button>').join('')+'</div>':'';
 const hl=c=>c.split(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:alignas|auto|bool|break|case|catch|char|class|const|constexpr|continue|default|delete|do|double|else|enum|false|float|for|friend|if|inline|int|long|namespace|new|nullptr|operator|private|protected|public|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typename|union|unsigned|using|virtual|void|while)\b|#\s*\w+|\b\d+\b|\b(?:vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph)\b|\b[A-Za-z_]\w*(?=\s*\())/).map((p,i)=>i%2?`<span class="${/^\/[\/*]/.test(p)?'cm':/^["']/.test(p)?'st':p[0]==='#'?'pp':/^\d/.test(p)?'nu':/^(vector|string|pair|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|TreeNode|ListNode|Node|Edge|Graph|int|bool|char|double|float|long|void|auto|short|unsigned|signed)$/.test(p)?'ty':/^(if|for|while|switch|return|sizeof|catch)$/.test(p)||/^(class|public|private|protected|const|else|new|delete|true|false|this|struct|static|break|continue|namespace|using|nullptr|alignas|case|constexpr|default|do|enum|friend|inline|operator|template|throw|try|typedef|typename|union|virtual)$/.test(p)?'kw':'fn'}">${h(p)}</span>`:h(p)).join('');
 function home(){
@@ -108,6 +110,23 @@ async function recordTrace(code,input){
  }finally{activeRun=null;renderRunState()}
 }
 
+const practiceButton=document.getElementById('practice');
+practiceButton.onclick=()=>{
+ disposeEditor();q.value='';
+ for(const id of ['home','all','history'])document.getElementById(id).setAttribute('aria-pressed','false');
+ practiceButton.setAttribute('aria-pressed','true');
+ const entries=E.filter(e=>profiles.has(e.id));
+ m.innerHTML=`<div class="b v"><section class="p"><h2>Practice · ${entries.length}</h2>
+ <label>Time limit <select id="duration"><option value="0">Untimed</option><option value="10">10 min</option><option value="20" selected>20 min</option><option value="30">30 min</option><option value="45">45 min</option></select></label>
+ <div class="list">${entries.map(e=>`<button class="row" data-challenge="${h(e.id)}"><span>${h(e.title)}</span><span>${profiles.get(e.id).program?'Program':'Method'}</span></button>`).join('')}</div></section>
+ <section class="p"><h1>Solve from memory</h1><p>Choose a time limit and a problem to start. Your practice draft saves separately. Switching problems starts a new clock. You can keep coding after time runs out.</p><p>Use hints one at a time or verify your solution directly against the test cases.</p></section></div>`;
+ for(const button of m.querySelectorAll('[data-challenge]'))button.onclick=()=>{
+  cur=entries.find(e=>e.id===button.dataset.challenge);variant=0;
+  for(const row of m.querySelectorAll('[data-challenge]'))row.setAttribute('aria-current',String(row===button));
+  practise({id:'challenge'});
+  if(innerWidth<=900)m.firstElementChild.lastElementChild.scrollIntoView();
+ };
+};
 function practise(x){
  const $=i=>document.getElementById(i);
  if(x.id==='rd')return browse(list,label,cur);
@@ -116,18 +135,35 @@ function practise(x){
  if(x.id==='run')return run();
  if(x.id==='stop')return stopCurrentRun();
  if(x.id==='clr'){if(x.textContent!=='Click again to clear'){x.textContent='Click again to clear';return}try{localStorage.removeItem(draftKey())}catch(e){}}
- let v='';try{v=localStorage.getItem(draftKey())||''}catch(e){}
  disposeEditor();
+ const challenge=x.id==='challenge';
+ const profile=profiles.get(cur.id);
  m.firstElementChild.classList.add('wide');
- m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1><button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button>${traceButton()}<div class="two practice-split"><div id="ref"><h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre></div><div id="typing-panel"><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span><button id="syntax">Check syntax</button><button id="format" disabled title="Shift + Alt + F">Format</button><button id="focus" aria-pressed="false">Focus editor</button></div><details class="workspace-settings"><summary>Workspace settings</summary><div class="workspace-controls"><label>Compiler <select id="compiler"><option value="auto">Auto</option><option value="gcc">GCC (g++)</option><option value="clang">Clang (clang++)</option></select></label><label>Execution limit <select id="seconds">${Array.from({length:15},(_,i)=>`<option value="${i+1}">${i+1} s</option>`).join('')}</select></label><label>Font size <span id="font-value"></span><input id="font-size" type="range" min="12" max="24"></label><label>Line spacing <span id="spacing-value"></span><input id="line-spacing" type="range" min="13" max="22"></label><label>Reference width <span id="split-value"></span><input id="split" type="range" min="30" max="70"></label><label class="live"><input id="live-check" type="checkbox"> Check syntax while typing</label></div></details><div id="assist-bar"><label><input id="smart" type="checkbox" disabled> clangd</label> <span id="assist-message" role="status"></span></div><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div><div id="syntax-status" role="status" class="syntax-status"></div><pre id="diagnostic-output" hidden tabindex="0"></pre><pre id="focus-output" aria-label="Program output" tabindex="0"></pre></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><details class="cases"><summary>My test cases</summary><p>Compare stdout exactly, ignoring Windows line endings and one final newline. Each case recompiles your program.</p><fieldset style="border:0;padding:0;min-width:0"><div class="case-list"></div><div class="case-heading" style="flex-wrap:wrap"><button class="add-case">Add case from input</button><button class="test-all" aria-pressed="true">Run tests</button></div></fieldset><span role="status" class="save-status"></span></details><div id="res" aria-live="polite"></div>`;
+ m.firstElementChild.lastElementChild.innerHTML=`<h1>${h(cur.title)}</h1>${challenge?'<button id="choose-practice">Choose another problem</button>':`<button id="rd">Back to reading</button> <button id="peek">Hide reference</button> <button id="cmp" aria-pressed="true">Check my code</button> <button id="clr">Start over</button>${traceButton()}`}<div class="two practice-split"><div id="ref" hidden></div><div id="typing-panel"><h2>Your code</h2><div class="run-toolbar" role="toolbar" aria-label="C++ execution controls"><button id="run" class="run-primary">▶ Run</button><button id="stop" disabled>■ Stop</button><select id="std" aria-label="C++ standard"><option>C++17</option><option>C++20</option><option>C++23</option></select><span style="color:var(--m)">Ctrl + Enter runs</span><button id="syntax">Check syntax</button><button id="format" disabled title="Shift + Alt + F">Format</button><button id="focus" aria-pressed="false">Focus editor</button></div><details class="workspace-settings"><summary>Workspace settings</summary><div class="workspace-controls"><label>Compiler <select id="compiler"><option value="auto">Auto</option><option value="gcc">GCC (g++)</option><option value="clang">Clang (clang++)</option></select></label><label>Execution limit <select id="seconds">${Array.from({length:15},(_,i)=>`<option value="${i+1}">${i+1} s</option>`).join('')}</select></label><label>Font size <span id="font-value"></span><input id="font-size" type="range" min="12" max="24"></label><label>Line spacing <span id="spacing-value"></span><input id="line-spacing" type="range" min="13" max="22"></label><label>Reference width <span id="split-value"></span><input id="split" type="range" min="30" max="70"></label><label class="live"><input id="live-check" type="checkbox"> Check syntax while typing</label></div></details><div id="assist-bar"><label><input id="smart" type="checkbox" disabled> clangd</label> <span id="assist-message" role="status"></span></div><div class="ed"><pre aria-hidden="true" id="mir"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Type your code. Press Escape, then Tab, to leave."></textarea></div><div id="syntax-status" role="status" class="syntax-status"></div><pre id="diagnostic-output" hidden tabindex="0"></pre><pre id="focus-output" aria-label="Program output" tabindex="0"></pre></div></div><div class="two"><div><h2>Input</h2><textarea id="in" class="io" spellcheck="false" aria-label="Program input"></textarea></div><div><h2>Output</h2><pre class="io" id="out" aria-live="polite">${h(nativeMessage())}</pre></div></div><details class="cases"><summary>My test cases</summary><p>Compare stdout exactly, ignoring Windows line endings and one final newline. Each case recompiles your program.</p><fieldset style="border:0;padding:0;min-width:0"><div class="case-list"></div><div class="case-heading" style="flex-wrap:wrap"><button class="add-case">Add case from input</button><button class="test-all" aria-pressed="true">Run tests</button></div></fieldset><span role="status" class="save-status"></span></details><div id="res" aria-live="polite"></div>`;
+ const showReference=()=>{
+  $('ref').innerHTML=`<h2>Reference</h2><pre tabindex="0" style="height:60vh">${hl(ref())}</pre>`;
+  $('ref').hidden=false;
+  $('typing-panel').classList.remove('editor-focus');
+  $('focus').textContent='Focus editor';$('focus').setAttribute('aria-pressed','false');
+ };
+ if(challenge){
+  practiceButton.setAttribute('aria-pressed','true');
+  $('choose-practice').onclick=()=>{
+   const duration=$('duration').value;
+   practiceButton.click();
+   $('duration').value=duration;
+  };
+  session=mountPractice($('typing-panel'),cur,profile,Number($('duration').value),showReference);
+  runReports.delete(draftKey());
+ }else showReference();
+ let v='';try{v=localStorage.getItem(draftKey())||''}catch(e){}
  const t=$('ta'),p=$('mir');let esc=false;
  const paint=()=>{p.innerHTML=hl(t.value)+'\n\n';p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft};
  t.value=v;paint();renderRunState();
  t.oninput=()=>{if(runReports.delete(draftKey()))renderRunState();if(!t.hidden)paint();try{localStorage.setItem(draftKey(),t.value)}catch(e){}};
- const profile=profiles.get(cur.id);
  const custom=mountCases(document.querySelector('.cases'),'cases:'+draftKey(),items=>run(items),
    profile&&!profile.program?items=>run(items,profile):null);
- if(profile)mountJudge(profile,run,custom,ref(),variant);
+ if(profile)mountJudge(profile,run,custom,challenge?null:ref(),variant);
  else document.querySelector('.cases summary').textContent='My test cases · standalone programs only';
  renderRunState();
  workspace=mountWorkspace({root:m.firstElementChild.lastElementChild,field:t,standard:$('std'),nativeApi,ready:!!nativeStatus?.engineReady,showDiagnostics:rows=>{pendingDiagnostics=rows;applyDiagnostics?.(rows)}});
@@ -146,6 +182,7 @@ async function run(cases,profile,mode){
  const prefs=workspace?.preferences||readPreferences();
  if(!draft.trim()){out.textContent='Type some C++ code first.';return}
  const code=profile?wrapDraft(profile,draft):draft;
+ const currentSession=session,submitted=Date.now();
  const attempt={id:cur.id,variant,standard,code:draft,mode:mode||(profile?.caseNumber?'single':cases?'custom':'run'),status:'infrastructure_error'};
  activeRun={key,stopping:false,batch:!!cases};
  renderRunState();
@@ -168,6 +205,7 @@ async function run(cases,profile,mode){
    const warnings=results.find(r=>r.result.status==='completed'&&r.result.compileStderr)?.result.compileStderr;
    if(warnings)details.push('Compiler diagnostics:\n'+warnings);
    const changed=profile&&out.isConnected&&$('ta').value!==draft;
+   if(currentSession&&session===currentSession&&!changed&&attempt.status==='accepted')currentSession.accept(submitted);
    runReports.set(key,(changed?'Earlier draft · ':'')+[summary,...details].join('\n\n'));
    if(profile&&out.isConnected){out.scrollTop=0;if(!document.querySelector('.editor-focus'))out.scrollIntoView({block:'nearest'})}
   }else{

@@ -179,3 +179,9 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .trace-window .dp-grid div{background:var(--g);border:2px solid var(--l);border-radius:9px;text-align:center;font:14px monospace;padding:10px 0}
 .trace-window .dp-grid .current-write{background:var(--a);color:var(--on)}
 .trace-window .dp-grid .dependency{border-color:var(--k)}
+.challenge{border:1px solid var(--l);background:var(--g);padding:12px;border-radius:14px;margin-bottom:12px}
+.challenge-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.challenge-bar strong{font:700 16px monospace;color:var(--k);margin-right:auto}
+.challenge p,.challenge li{font-size:14px;overflow-wrap:anywhere}
+.challenge ol:empty{display:none}
+#duration{padding:6px 12px;margin:0 0 12px}

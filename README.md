@@ -142,3 +142,14 @@ Open **Problems → Dry runs → Dry run** for either reference. Select a **Meth
 - **Pattern II - Unique Path** accepts rows and columns from 1 to 8. Try `3 4`. The **2D table** ends with 10 paths and outlines the two cells used for each addition. The **Rolling array** overwrites one row. The action line shows the old value from above before adding the left neighbor. Both methods finish with the row `1 3 6 10`.
 
 The two Unique Path methods share a signature, so each temporary trace compiles only the selected definition. Staircase tabulation is excluded because the saved code reads `ways[n]` after resizing to n. Saved references remain unchanged.
+
+### Phase 6 — Practice from memory
+
+Open **Practice** in the header, choose **Untimed** or 10, 20, 30 or 45 minutes, then select a judge-ready problem. Selecting a problem starts a new clock and restores its separate practice draft. **Choose another problem** ends the session. Your ordinary typing draft stays separate.
+
+1. Read the required program or method and its input format. Expand **Test cases** to inspect examples. For methods, omit main(). Use **Run** for standalone programs.
+2. Request up to three hints. They draw on a small test case, tools or control flow in your saved code, and a short reference clue.
+3. In the desktop app, use **Verify solution** to run the full judge. A successful submission freezes the clock at submission time, excluding compilation and judging. Passing one case or a custom test does not finish the challenge. You can keep working after time expires.
+4. **End & show reference** stops the clock and opens the reference next to your code. The judge remains available for review. History records submissions using the existing judge rules.
+
+Verification checks the available cases. It does not require matching the reference text or prove correctness on every possible input.

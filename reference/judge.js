@@ -197,7 +197,7 @@ export function testDraft(profile,source){
 export function mountJudge(profile,start,custom,source,variant=0){
  if(!profile)return;
  const button=document.createElement('button');
- button.id='judge';button.textContent=profile.program?'Judge program':'Judge method';
+ button.id='judge';button.textContent=source===null?'Verify solution':profile.program?'Judge program':'Judge method';
  document.querySelector('#run').after(button);
  const panel=document.createElement('details');
  panel.className='workspace-settings';
@@ -225,12 +225,12 @@ export function mountJudge(profile,start,custom,source,variant=0){
   };
   return copy;
  }
- if(profile.hint||variant){
+ if(source!==null&&(profile.hint||variant)){
   const hint=document.createElement('p');
   hint.textContent=variant?'Use the input and output contract from version 1. This alternate reference may need adapting.':profile.hint;
   samples.append(hint);
  }
- if(!variant)samples.append(copyButton(profile.hint?'Copy reference draft':'Copy test code',testDraft(profile,source)));
+ if(source!==null&&!variant)samples.append(copyButton(profile.hint?'Copy reference draft':'Copy test code',testDraft(profile,source)));
  for(const [index,item] of profile.cases.entries()){
   const row=document.createElement('div'),example=document.createElement('pre');
   row.className='judge-example';
