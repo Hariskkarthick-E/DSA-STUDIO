@@ -153,3 +153,11 @@ Open **Practice** in the header, choose **Untimed** or 10, 20, 30 or 45 minutes,
 4. **End & show reference** stops the clock and opens the reference next to your code. The judge remains available for review. History records submissions using the existing judge rules.
 
 Verification checks the available cases. It does not require matching the reference text or prove correctness on every possible input.
+
+### Phase 7 — Mock interview
+
+Choose **Mock interview** in the desktop app. Pick Mixed, Easy, Medium or Hard, then choose 1–5 rounds and 10, 20, 30 or 45 minutes per round. Difficulty is an estimate based on implementation complexity. The app samples distinct judge-ready entries from your collection.
+
+- Each round opens a separate blank draft without the reference or hints. **Verify solution** runs the built-in suite. Passing it before the deadline earns one point. Submission time determines eligibility, even when judging finishes later. Runs, single cases and custom tests do not score.
+- Retry until the deadline, skip a round or end early. Leaving the editor does not pause time. Reopen **Mock interview** to resume. The next round starts when you advance.
+- The report shows solved count, time used, full submissions, best case counts and topics to revisit. Expand a row for the accepted submission or latest draft. The latest interview is stored locally. Starting another replaces it after confirmation and leaves judge history intact.

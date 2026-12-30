@@ -194,7 +194,7 @@ export function testDraft(profile,source){
  if(profile.program)return source;
  return source.split(/^[ \t]*int main\s*\(/m)[0].replace(/^#include "(selection|insertion)-sort.h"/gm,'').trimEnd();
 }
-export function mountJudge(profile,start,custom,source,variant=0){
+export function mountJudge(profile,start,custom,source,variant=0,mock=false){
  if(!profile)return;
  const button=document.createElement('button');
  button.id='judge';button.textContent=source===null?'Verify solution':profile.program?'Judge program':'Judge method';
@@ -248,7 +248,7 @@ export function mountJudge(profile,start,custom,source,variant=0){
  }
  const label=document.createElement('label'),include=document.createElement('input');
  include.type='checkbox';label.append(include,' Include My test cases');
- panel.append(summary,note,samples,label);
+ panel.append(summary,note,samples);if(!mock)panel.append(label);
  document.querySelector('.run-toolbar').after(panel);
  button.onclick=()=>start([...profile.cases,...(include.checked?custom.read():[])],profile,'suite');
 }

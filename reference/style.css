@@ -185,3 +185,10 @@ select{font:700 14px Nunito,sans-serif;color:var(--t);background:var(--bg);borde
 .challenge p,.challenge li{font-size:14px;overflow-wrap:anywhere}
 .challenge ol:empty{display:none}
 #duration{padding:6px 12px;margin:0 0 12px}
+.mock .challenge-bar{margin:24px 0;gap:16px;align-items:end}
+.mock label{display:grid;gap:6px}
+.mock select{padding:10px}
+.mock-results details{padding:15px 0;border-bottom:1px solid var(--l)}
+.mock-results summary{cursor:pointer;line-height:1.6}
+.mock-results pre{max-height:40vh;overflow:auto}
+.challenge small{color:var(--m)}
